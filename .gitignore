@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+
+# Secretos (nunca subir .env reales)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Builds y caches de TypeScript
+dist/
+*.tsbuildinfo
+
+# Este .env.example tiene valores reales: se queda solo en local
+wbds-backend/.env.example

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wbds 🌶️ — Modelamiento de Base de Datos (DER · Diccionario · PostgreSQL)</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            ink:   '#0b0b0d',
+            coal:  '#141417',
+            slate: '#1d1e22',
+            line:  '#2a2b31',
+            mute:  '#9a9ca5',
+            soft:  '#d6d7dc',
+            chili: '#e8202f',
+            chiliDark: '#b3101c'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #08080a;
+      color: #f4f4f5;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      margin: 0;
+    }
+    .b-ink {
+      color: #0b0b0d;
+      -webkit-text-stroke: 2px #6b6d76;
+      paint-order: stroke fill;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .brand-logo { cursor: pointer; position: relative; }
+    .chili-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(.2,1.3,.4,1);
+    }
+    .brand-logo:hover .chili-wrap {
+      animation: chiliShake 0.45s infinite alternate ease-in-out;
+      filter: drop-shadow(0 0 12px rgba(232,32,47,0.9)) drop-shadow(0 -5px 16px rgba(255,145,0,0.85));
+    }
+    .flame-layer {
+      opacity: 0;
+      transform: scale(0.5) translateY(6px);
+      transform-origin: center bottom;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .brand-logo:hover .flame-layer {
+      opacity: 1;
+      transform: scale(1.08) translateY(0);
+      animation: flameFlicker 0.3s infinite alternate ease-in-out;
+    }
+    @keyframes chiliShake {
+      0%   { transform: rotate(-6deg) scale(1.06); }
+      50%  { transform: rotate(5deg) scale(1.12) translateY(-2px); }
+      100% { transform: rotate(-4deg) scale(1.09); }
+    }
+    @keyframes flameFlicker {
+      0%   { transform: scale(1, 0.95) rotate(-3deg); }
+      100% { transform: scale(1.1, 1.14) rotate(3deg) translateY(-2px); }
+    }
+
+    .tab-pill.active {
+      background: #e8202f !important;
+      color: #ffffff !important;
+      border-color: #e8202f !important;
+      box-shadow: 0 0 20px rgba(232,32,47,0.35);
+    }
+
+    .pk-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .fk-badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .uk-badge {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       TOPBAR DE SUSTENTACIÓN DEL MODELO DE BASE DE DATOS
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-ink/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-[1600px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="brand-logo inline-flex items-end select-none gap-[1px]" title="Pasa el cursor para encender el ají">
+          <span class="font-display text-2xl font-extrabold tracking-tight text-[#8d8f98] leading-none">W</span>
+          <span class="font-display text-2xl font-extrabold tracking-tight b-ink leading-none">b</span>
+          <span class="font-display text-2xl font-extrabold tracking-tight text-white leading-none">d</span>
+          <span class="chili-wrap w-6 h-7 -ml-0.5 -mb-0.5">
+            <svg viewBox="0 0 64 76" class="w-full h-full overflow-visible">
+              <g class="flame-layer">
+                <path d="M32 4 C24 16, 12 22, 16 38 C18 48, 46 48, 48 36 C52 22, 38 16, 32 4 Z" fill="#ff7b00" opacity="0.85"/>
+                <path d="M32 12 C26 22, 20 26, 22 38 C24 46, 40 46, 42 36 C44 26, 36 20, 32 12 Z" fill="#ffd000"/>
+              </g>
+              <path d="M29 18 C27 11, 31 6, 38 5" stroke="#2ea043" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M23 20 C27 17, 33 17, 36 21" stroke="#2ea043" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M22 20 C14 29, 14 46, 25 58 C33 67, 45 71, 52 67 C55 65, 53 61, 49 60 C40 58, 33 50, 34 38 C35 29, 36 22, 22 20 Z" fill="#e8202f"/>
+              <path d="M23 25 C19 33, 20 44, 27 53" stroke="#ff8a93" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+            </svg>
+          </span>
+        </a>
+        <div class="h-5 w-[1px] bg-line"></div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold text-white uppercase tracking-wider">Modelamiento de Base de Datos (DER)</span>
+            <span class="text-[10px] font-mono bg-chili/15 text-chili border border-chili/40 px-2 py-0.5 rounded-full font-bold">18 TABLAS · 3FN · ZERO-PII</span>
+            <span class="text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">PostgreSQL 16</span>
+          </div>
+          <p class="text-[11px] text-mute hidden sm:block">Modelo Entidad-Relación Físico, Diccionario de Datos, Triggers y DDL trazado a los 10 Módulos de Wbds</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="mockups.html" class="px-3.5 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition">
+          🖥️ Ver 10 Módulos UI
+        </a>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition">
+          🌶️ Demo en Vivo
+        </a>
+        <a href="https://www.figma.com/board/8EMUOHMhLszMSCPcYKqfnd?utm_source=other&utm_content=edit_in_figjam&oai_id=&request_id=1ef2773d-df21-4909-ac71-d95db675bab9" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-slate hover:border-white border border-line text-xs font-bold text-white transition">
+          🎨 Abrir DER en FigJam ↗
+        </a>
+        <a href="database/wbds_schema.sql" download class="px-3.5 py-1.5 rounded-full bg-chili hover:bg-chiliDark text-white text-xs font-bold transition shadow-lg shadow-chili/20">
+          ⬇ Descargar .SQL
+        </a>
+      </div>
+    </div>
+
+    <!-- Sub-Navegación del Modelo BD -->
+    <div class="border-t border-line/70 bg-coal/80">
+      <div class="max-w-[1600px] mx-auto px-4 md:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="setTab('erd')" id="tab-erd" class="tab-pill active shrink-0 px-3.5 py-1.5 rounded-full border border-line bg-ink text-soft text-xs font-bold transition">
+          📐 1. Diagrama Entidad-Relación (DER)
+        </button>
+        <button onclick="setTab('dict')" id="tab-dict" class="tab-pill shrink-0 px-3.5 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-bold transition">
+          📖 2. Diccionario de Datos (18 Tablas)
+        </button>
+        <button onclick="setTab('sql')" id="tab-sql" class="tab-pill shrink-0 px-3.5 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-bold transition">
+          🐘 3. Script DDL + Triggers (PostgreSQL 16)
+        </button>
+        <button onclick="setTab('rules')" id="tab-rules" class="tab-pill shrink-0 px-3.5 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-bold transition">
+          🛡️ 4. Arquitectura Zero-PII, 3FN y Sustentación
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 md:px-6 py-8 space-y-10">
+
+    <!-- ===================================================================
+         SECCIÓN 1: DIAGRAMA ENTIDAD-RELACIÓN (DER)
+         =================================================================== -->
+    <section id="sec-erd" class="db-sec space-y-8">
+      <!-- Tarjeta Resumen KPI -->
+      <div class="border border-line rounded-3xl bg-gradient-to-b from-coal to-ink p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-chili font-bold">Modelo Lógico & Físico · Base de Datos Relacional</span>
+            <h1 class="font-display text-2xl md:text-3xl font-extrabold text-white mt-1">Diagrama Entidad-Relación (DER) — Wbds 🌶️</h1>
+            <p class="text-xs text-mute mt-1 max-w-3xl">
+              Diseño normalizado en 3FN optimizado para anonimato sin registro (<i>Zero-PII</i>): ninguna tabla almacena correos de usuarios finales, DNIs reales, teléfonos ni direcciones IP.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-ink border border-line rounded-2xl px-4 py-2.5 text-center">
+              <p class="font-display text-xl font-extrabold text-white">18</p>
+              <p class="text-[10px] text-mute font-mono uppercase">Tablas 3FN</p>
+            </div>
+            <div class="bg-ink border border-line rounded-2xl px-4 py-2.5 text-center">
+              <p class="font-display text-xl font-extrabold text-chili">5</p>
+              <p class="text-[10px] text-mute font-mono uppercase">Triggers SQL</p>
+            </div>
+            <div class="bg-ink border border-line rounded-2xl px-4 py-2.5 text-center">
+              <p class="font-display text-xl font-extrabold text-emerald-400">GIN + Partial</p>
+              <p class="text-[10px] text-mute font-mono uppercase">Índices FTS</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Visual de las 4 Capas del Esquema -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate text-soft">Capa 01 · Identidad</span>
+              <span class="text-xs text-mute">2 Tablas</span>
+            </div>
+            <p class="text-xs font-bold text-white">disfraces_catalogo, sesiones_efimeras</p>
+            <p class="text-[11px] text-mute">Autenticación por <code>token_hash</code> SHA-256 sin PII y rotación instantánea al quemar sesión.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-chili/15 text-chili">Capa 02 · Core Social</span>
+              <span class="text-xs text-mute">8 Tablas</span>
+            </div>
+            <p class="text-xs font-bold text-white">canales, hilos, respuestas, reacciones_aji, votos_veracidad, guardados_baul, hashtags, hilos_hashtags</p>
+            <p class="text-[11px] text-mute">Árbol recursivo de respuestas, votos únicos 1:N/N:M y termómetro Scoville.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-400">Capa 03 · Anti-Doxxing</span>
+              <span class="text-xs text-mute">3 Tablas</span>
+            </div>
+            <p class="text-xs font-bold text-white">adjuntos_ampay, reglas_antidoxx, intercepciones_antidoxx</p>
+            <p class="text-[11px] text-mute">Capturas sin EXIF, regiones OCR difuminadas y auditoría Regex enmascarada.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">Capa 04 · Tribunal & Admin</span>
+              <span class="text-xs text-mute">5 Tablas</span>
+            </div>
+            <p class="text-xs font-bold text-white">reportes_ciudadanos, casos_tribunal, votos_tribunal, administradores, auditoria_admin</p>
+            <p class="text-[11px] text-mute">Cuarentena automática al 3er reporte y bitácora legal del backoffice.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visor Vectorial Alta Resolución (PlantUML IE Notation SVG/PNG) -->
+      <div class="border border-line rounded-3xl bg-coal overflow-hidden shadow-2xl">
+        <div class="px-6 py-4 border-b border-line flex flex-wrap items-center justify-between gap-3 bg-ink">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Diagrama DER Oficial (Notación Ingeniería de la Información / Pata de Gallo)</h2>
+            <p class="text-xs text-mute">Haz clic sobre la imagen o usa los botones para abrir en pantalla completa, descargar PNG para Word/Tesis o editar en FigJam.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="toggleZoom()" id="zoom-btn" class="px-3 py-1.5 rounded-full bg-slate hover:bg-line text-xs font-bold text-white transition">
+              🔍 Ampliar / Ajustar Vista
+            </button>
+            <a href="database/wbds_er_diagram.png" download="wbds_er_diagram.png" class="px-3 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition">
+              🖼️ Descargar PNG (Alta Res.)
+            </a>
+            <a href="database/wbds_er_diagram.svg" target="_blank" class="px-3 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition">
+              📐 Abrir SVG Vectorial ↗
+            </a>
+          </div>
+        </div>
+
+        <div id="erd-viewport" class="bg-white p-4 md:p-6 overflow-auto max-h-[760px] flex justify-center">
+          <img id="erd-img" src="database/wbds_er_diagram.svg" alt="Diagrama Entidad Relación Wbds" class="max-w-full h-auto transition-all duration-200 cursor-zoom-in" onclick="toggleZoom()">
+        </div>
+      </div>
+
+      <!-- Resumen de Cardinalidades Clave para Sustentar -->
+      <div class="border border-line rounded-3xl bg-coal p-6 space-y-4">
+        <h3 class="font-display text-lg font-extrabold text-white">Relaciones y Cardinalidades Clave para Explicar al Jurado</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-1">
+            <span class="font-mono text-chili font-bold">1:N Desacoplada (Zero-PII)</span>
+            <p class="font-bold text-white">sesiones_efimeras 1 ── 0..* hilos</p>
+            <p class="text-mute">Usa <code>ON DELETE SET NULL</code> y <code>alias_snapshot</code>. Si el usuario presiona "Quemar Disfraz", su vínculo desaparece sin borrar el hilo público.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-1">
+            <span class="font-mono text-amber-400 font-bold">1:N Recursiva (Árbol de Hilos)</span>
+            <p class="font-bold text-white">respuestas 0..1 ── 0..* respuestas</p>
+            <p class="text-mute">La columna auto-referencial <code>id_respuesta_padre</code> permite respuestas anidadas con profundidad y citas directas en el Módulo 05.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ink border border-line space-y-1">
+            <span class="font-mono text-emerald-400 font-bold">N:M con PK Compuesta Anti-Spam</span>
+            <p class="font-bold text-white">sesiones_efimeras * ── * hilos (votos_veracidad / reacciones_aji)</p>
+            <p class="text-mute">Las claves primarias compuestas <code>(id_sesion, id_hilo)</code> garantizan a nivel de motor SQL un único voto por sesión.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 2: DICCIONARIO DE DATOS INTERACTIVO (18 TABLAS)
+         =================================================================== -->
+    <section id="sec-dict" class="db-sec hidden space-y-6">
+      <div class="border border-line rounded-3xl bg-coal p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-white">Diccionario de Datos Completo (18 Tablas · PostgreSQL 16)</h2>
+          <p class="text-xs text-mute">Filtra por capa arquitectónica o busca cualquier campo, tabla o módulo.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="dict-search" oninput="renderDict()" type="text" placeholder="Buscar tabla, columna o módulo..." class="px-4 py-2 rounded-full bg-ink border border-line text-xs text-white focus:border-chili focus:outline-none w-64">
+          <select id="dict-layer" onchange="renderDict()" class="px-4 py-2 rounded-full bg-ink border border-line text-xs text-soft focus:border-chili focus:outline-none">
+            <option value="all">Todas las capas (18 tablas)</option>
+            <option value="C1">Capa 01 · Identidad Efímera (2)</option>
+            <option value="C2">Capa 02 · Core Social (8)</option>
+            <option value="C3">Capa 03 · Escudo Anti-Doxx (3)</option>
+            <option value="C4">Capa 04 · Tribunal & Admin (5)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dict-container" class="space-y-6"></div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 3: SCRIPT SQL POSTGRESQL 16
+         =================================================================== -->
+    <section id="sec-sql" class="db-sec hidden space-y-4">
+      <div class="border border-line rounded-3xl bg-coal p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-white">Script DDL Completo, Índices, Triggers y Seed (PostgreSQL 16)</h2>
+          <p class="text-xs text-mute">Archivo fuente: <code class="text-white">database/wbds_schema.sql</code> · Listo para ejecutar en pgAdmin, DBeaver o psql.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copySQL()" id="copy-sql-btn" class="px-4 py-2 rounded-full bg-chili hover:bg-chiliDark text-white text-xs font-bold transition">
+            📋 Copiar Todo el SQL
+          </button>
+          <a href="database/wbds_schema.sql" download class="px-4 py-2 rounded-full bg-ink hover:bg-slate border border-line text-white text-xs font-bold transition">
+            ⬇ Descargar wbds_schema.sql
+          </a>
+        </div>
+      </div>
+
+      <div class="border border-line rounded-3xl bg-[#0b0b0d] overflow-hidden">
+        <pre id="sql-code" class="p-6 text-xs font-mono text-soft overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECCIÓN 4: ARQUITECTURA ZERO-PII, 3FN Y GUÍA DE SUSTENTACIÓN
+         =================================================================== -->
+    <section id="sec-rules" class="db-sec hidden space-y-6">
+      <div class="border border-line rounded-3xl bg-coal p-6 md:p-8 space-y-6">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase">Guía Técnica para Aprobación del Proyecto</span>
+          <h2 class="font-display text-2xl font-extrabold text-white mt-1">Decisiones de Modelado, Normalización (3FN) y Seguridad Legal</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-ink border border-line space-y-2">
+            <h3 class="font-display text-lg font-extrabold text-white">1. Cumplimiento estricto de Zero-PII (Ley N° 29733 Perú)</h3>
+            <p class="text-xs text-mute leading-relaxed">
+              A diferencia de redes sociales convencionales, Wbds elimina el riesgo de filtración de identidad desde el esquema físico:
+            </p>
+            <ul class="text-xs text-soft space-y-1.5 list-disc pl-4">
+              <li><b>Sin tabla de usuarios personales:</b> No existen columnas de correo, celular, nombre civil ni IP en <code>sesiones_efimeras</code>.</li>
+              <li><b>Token hasheado:</b> Solo persiste <code>token_hash (CHAR(64))</code> generado con SHA-256.</li>
+              <li><b>Doble barrera de texto e imagen:</b> <code>hilos.contenido_censurado</code> recibe texto sanitizado por <code>reglas_antidoxx</code> y <code>adjuntos_ampay</code> impone un <code>CHECK (exif_eliminado = TRUE)</code>.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-ink border border-line space-y-2">
+            <h3 class="font-display text-lg font-extrabold text-white">2. Tercera Forma Normal (3FN) y Desnormalización Controlada</h3>
+            <p class="text-xs text-mute leading-relaxed">
+              Todas las entidades cumplen 1FN, 2FN y 3FN sin dependencias transitivas:
+            </p>
+            <ul class="text-xs text-soft space-y-1.5 list-disc pl-4">
+              <li><b>Tablas puente normalizadas:</b> Las relaciones N:M (<code>reacciones_aji</code>, <code>votos_veracidad</code>, <code>guardados_baul</code>, <code>hilos_hashtags</code>, <code>votos_tribunal</code>) usan claves primarias compuestas.</li>
+              <li><b>Snapshots justificados por anonimato:</b> <code>alias_snapshot</code> en <code>hilos</code> y <code>respuestas</code> evita romper el histórico público si el usuario destruye su disfraz (<code>ON DELETE SET NULL</code>).</li>
+              <li><b>Contadores cacheados por Triggers:</b> <code>total_ajies</code>, <code>votos_real</code> y <code>puntaje_termometro</code> evitan <code>COUNT(*)</code> costosos en lecturas del feed y garantizan consistencia transaccional.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-ink border border-line space-y-2">
+            <h3 class="font-display text-lg font-extrabold text-white">3. Automatización en Motor PostgreSQL (5 Triggers)</h3>
+            <ul class="text-xs text-soft space-y-1.5 list-disc pl-4">
+              <li><code>trg_auto_cuarentena_reportes</code>: Cuando <code>reportes_ciudadanos</code> acumula <b>3 denuncias distintas</b> sobre un hilo, cambia automáticamente <code>hilos.estado = 'CUARENTENA'</code> e inserta el caso en <code>casos_tribunal</code>.</li>
+              <li><code>trg_reacciones_aji_sync</code>: Recalcula el puntaje Scoville (<code>0°C - 100°C</code>) para el Módulo 06 <i>El Termómetro</i>.</li>
+              <li><code>trg_votos_veracidad_sync</code> &amp; <code>trg_respuestas_sync</code>: Mantienen exactos los porcentajes de "¿Te lo crees?" y respuestas.</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-ink border border-line space-y-2">
+            <h3 class="font-display text-lg font-extrabold text-white">4. Matriz de Trazabilidad Módulos UI ↔ Tablas BD</h3>
+            <div class="text-[11px] space-y-1.5 text-soft">
+              <p><b>Módulos 01, 02 y 08 (Acceso, Disfraz, Baúl):</b> <code>disfraces_catalogo</code>, <code>sesiones_efimeras</code>, <code>guardados_baul</code></p>
+              <p><b>Módulos 03, 05, 06 y 07 (Feed, Hilo, Termómetro, Explorar):</b> <code>canales</code>, <code>hilos</code>, <code>respuestas</code>, <code>reacciones_aji</code>, <code>votos_veracidad</code>, <code>hashtags</code>, <code>hilos_hashtags</code></p>
+              <p><b>Módulo 04 (Publicador Anti-Doxx &amp; Ampay):</b> <code>adjuntos_ampay</code>, <code>reglas_antidoxx</code>, <code>intercepciones_antidoxx</code></p>
+              <p><b>Módulos 09 y 10 (Tribunal &amp; Admin):</b> <code>reportes_ciudadanos</code>, <code>casos_tribunal</code>, <code>votos_tribunal</code>, <code>administradores</code>, <code>auditoria_admin</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const TABLES = [
+      {
+        layer: 'C1', layerName: 'Capa 01 · Identidad Efímera', mods: 'Módulo 02',
+        name: 'disfraces_catalogo', desc: 'Catálogo predefinido de identidades anónimas rotativas (Vecino del 3B, La de contabilidad, etc.).',
+        cols: [
+          ['id_disfraz', 'SMALLSERIAL', 'PK', 'NO', 'Identificador único del disfraz'],
+          ['nombre_alias', 'VARCHAR(60)', 'UK', 'NO', 'Nombre visible del personaje anónimo'],
+          ['emoji_avatar', 'VARCHAR(10)', '-', 'NO', 'Emoji asignado al avatar circular'],
+          ['descripcion_corta', 'VARCHAR(120)', '-', 'NO', 'Texto humorístico de contexto en El Vestidor'],
+          ['activo', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Permite habilitar/ocultar disfraces desde Backoffice']
+        ]
+      },
+      {
+        layer: 'C1', layerName: 'Capa 01 · Identidad Efímera', mods: 'Módulos 01, 02, 08',
+        name: 'sesiones_efimeras', desc: 'Sesión temporal sin registro ni datos personales. Soporta rotación y botón de pánico "Quemar Disfraz".',
+        cols: [
+          ['id_sesion', 'UUID', 'PK', 'NO', 'UUID v4 aleatorio generado por sesión'],
+          ['token_hash', 'CHAR(64)', 'UK', 'NO', 'Hash SHA-256 del token almacenado en LocalStorage'],
+          ['id_disfraz', 'SMALLINT', 'FK -> disfraces_catalogo', 'NO', 'Disfraz elegido al ingresar'],
+          ['alias_personalizado', 'VARCHAR(60)', '-', 'SÍ', 'Alias generado si eligió ruleta aleatoria'],
+          ['acepto_reglas_en', 'TIMESTAMPTZ', '-', 'NO', 'Marca temporal de aceptación del Código del Barrio'],
+          ['creada_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Inicio de sesión temporal'],
+          ['expira_en', 'TIMESTAMPTZ', 'CHECK (> creada_en)', 'NO', 'Caducidad automática (+24h renovable)'],
+          ['estado', 'VARCHAR(20)', 'CHECK', 'NO', 'ACTIVA | QUEMADA | EXPIRADA | SUSPENDIDA'],
+          ['quemada_en', 'TIMESTAMPTZ', '-', 'SÍ', 'Fecha exacta si activó Botón de Pánico en Mi Baúl']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 07',
+        name: 'canales', desc: 'Categorías oficiales del muro y explorador: Huevadas, Chamba, La U, Farándula y Amores.',
+        cols: [
+          ['id_canal', 'SMALLSERIAL', 'PK', 'NO', 'Identificador del canal temático'],
+          ['slug', 'VARCHAR(30)', 'UK', 'NO', 'Identificador URL (huevadas, chamba, u, farandula, amor)'],
+          ['nombre', 'VARCHAR(40)', '-', 'NO', 'Nombre visible de la pestaña'],
+          ['icono_emoji', 'VARCHAR(10)', '-', 'NO', 'Icono representativo del canal'],
+          ['descripcion', 'VARCHAR(160)', '-', 'NO', 'Descripción en Explorador (Módulo 07)'],
+          ['orden', 'SMALLINT', '-', 'NO', 'Posición de ordenamiento en barra de pestañas'],
+          ['activo', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Estado operativo del canal']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 04, 05, 06',
+        name: 'hilos', desc: 'Entidad central. Solo almacena texto sanitizado por el Escudo Anti-Doxx y métricas de Termómetro.',
+        cols: [
+          ['id_hilo', 'BIGSERIAL', 'PK', 'NO', 'Identificador autoincremental de publicación'],
+          ['codigo_publico', 'VARCHAR(12)', 'UK', 'NO', 'Código amigable (#8492) para compartir hilo'],
+          ['id_sesion_autor', 'UUID', 'FK -> sesiones_efimeras (SET NULL)', 'SÍ', 'Se nulifica si el usuario quema su disfraz'],
+          ['alias_snapshot', 'VARCHAR(60)', '-', 'NO', 'Alias congelado al momento de publicar'],
+          ['emoji_snapshot', 'VARCHAR(10)', '-', 'NO', 'Emoji congelado al momento de publicar'],
+          ['id_canal', 'SMALLINT', 'FK -> canales', 'NO', 'Canal asignado al chisme'],
+          ['nivel_picante', 'SMALLINT', 'CHECK (1, 2, 3)', 'NO', '1: Tibio | 2: Picante | 3: Bomba'],
+          ['contenido_censurado', 'VARCHAR(400)', 'CHECK (no vacío)', 'NO', 'Texto tras pasar por filtro Regex Anti-Doxx'],
+          ['encuesta_activa', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Habilita votación "¿Te lo crees?"'],
+          ['total_ajies', 'INTEGER', 'DEFAULT 0', 'NO', 'Sincronizado vía trigger desde reacciones_aji'],
+          ['votos_real', 'INTEGER', 'DEFAULT 0', 'NO', 'Votos "Sí, es real" (vía trigger)'],
+          ['votos_mentira', 'INTEGER', 'DEFAULT 0', 'NO', 'Votos "Mentira / Floro" (vía trigger)'],
+          ['total_respuestas', 'INTEGER', 'DEFAULT 0', 'NO', 'Contador de respuestas publicadas'],
+          ['puntaje_termometro', 'NUMERIC(6,2)', 'CHECK (0..100)', 'NO', 'Temperatura Scoville 0°C - 100°C (Módulo 06)'],
+          ['estado', 'VARCHAR(20)', 'CHECK', 'NO', 'PUBLICADO | CUARENTENA | ELIMINADO | EXPIRADO'],
+          ['tuvo_autocensura', 'BOOLEAN', 'DEFAULT FALSE', 'NO', 'Indica si el Regex enmascaró algún dato'],
+          ['publicado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Fecha/hora de publicación'],
+          ['expira_en', 'TIMESTAMPTZ', '-', 'SÍ', 'TTL opcional (ej. 48h configurable en Módulo 04)']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 05',
+        name: 'respuestas', desc: 'Árbol recursivo de respuestas conectadas dentro de un hilo.',
+        cols: [
+          ['id_respuesta', 'BIGSERIAL', 'PK', 'NO', 'Identificador de respuesta'],
+          ['id_hilo', 'BIGINT', 'FK -> hilos', 'NO', 'Hilo padre'],
+          ['id_respuesta_padre', 'BIGINT', 'FK -> respuestas (recursiva)', 'SÍ', 'NULL si responde al hilo; ID si responde a otro comentario'],
+          ['id_sesion_autor', 'UUID', 'FK -> sesiones_efimeras (SET NULL)', 'SÍ', 'Sesión autora desacoplable'],
+          ['alias_snapshot', 'VARCHAR(60)', '-', 'NO', 'Disfraz visible de quien responde'],
+          ['emoji_snapshot', 'VARCHAR(10)', '-', 'NO', 'Emoji del avatar'],
+          ['etiqueta_rol', 'VARCHAR(30)', '-', 'SÍ', 'Insignia contextual ej. "Testigo Presencial"'],
+          ['contenido_censurado', 'VARCHAR(280)', '-', 'NO', 'Texto sanitizado (máx 280 caracteres)'],
+          ['estado', 'VARCHAR(20)', 'CHECK', 'NO', 'PUBLICADO | OCULTA | ELIMINADA'],
+          ['creado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Timestamp de respuesta']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 05, 06',
+        name: 'reacciones_aji', desc: 'Tabla puente N:M que impide dar más de un "ají" por sesión en cada hilo.',
+        cols: [
+          ['id_sesion', 'UUID', 'PK, FK -> sesiones_efimeras', 'NO', 'Sesión votante'],
+          ['id_hilo', 'BIGINT', 'PK, FK -> hilos', 'NO', 'Hilo votado'],
+          ['creado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Dispara recalculo de Termómetro']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 05',
+        name: 'votos_veracidad', desc: 'Registro único de voto "¿Te lo crees? Sí es real / Mentira" por sesión e hilo.',
+        cols: [
+          ['id_sesion', 'UUID', 'PK, FK -> sesiones_efimeras', 'NO', 'Sesión participante'],
+          ['id_hilo', 'BIGINT', 'PK, FK -> hilos', 'NO', 'Hilo evaluado'],
+          ['es_real', 'BOOLEAN', '-', 'NO', 'TRUE = Sí es real | FALSE = Mentira / Humo'],
+          ['votado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Fecha del veredicto']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulo 08',
+        name: 'guardados_baul', desc: 'Chismes guardados por el usuario en Mi Baúl; se limpian en cascada al quemar sesión.',
+        cols: [
+          ['id_sesion', 'UUID', 'PK, FK -> sesiones_efimeras (CASCADE)', 'NO', 'Sesión dueña del baúl'],
+          ['id_hilo', 'BIGINT', 'PK, FK -> hilos (CASCADE)', 'NO', 'Hilo guardado'],
+          ['guardado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Marca de tiempo']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 07',
+        name: 'hashtags', desc: 'Tendencias "Lo que se comenta" (#VoucherDeSanIsidro, #TesisConChatGPT).',
+        cols: [
+          ['id_hashtag', 'SERIAL', 'PK', 'NO', 'ID numérico de etiqueta'],
+          ['etiqueta', 'VARCHAR(50)', 'UK, CHECK (#%)', 'NO', 'Texto exacto con numeral'],
+          ['total_menciones', 'INTEGER', 'DEFAULT 1', 'NO', 'Frecuencia acumulada para ranking de tendencias'],
+          ['ultima_mencion_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Permite decaimiento temporal de tendencias']
+        ]
+      },
+      {
+        layer: 'C2', layerName: 'Capa 02 · Core Social', mods: 'Módulos 03, 07',
+        name: 'hilos_hashtags', desc: 'Relación muchos-a-muchos entre publicaciones y hashtags.',
+        cols: [
+          ['id_hilo', 'BIGINT', 'PK, FK -> hilos', 'NO', 'Hilo etiquetado'],
+          ['id_hashtag', 'INTEGER', 'PK, FK -> hashtags', 'NO', 'Hashtag asociado']
+        ]
+      },
+      {
+        layer: 'C3', layerName: 'Capa 03 · Escudo Anti-Doxxing', mods: 'Módulo 04',
+        name: 'adjuntos_ampay', desc: 'Capturas procesadas por "Modo Ampay Seguro" (sin metadatos EXIF y con zonas OCR difuminadas).',
+        cols: [
+          ['id_adjunto', 'UUID', 'PK', 'NO', 'Identificador del adjunto procesado'],
+          ['id_hilo', 'BIGINT', 'FK -> hilos', 'NO', 'Hilo contenedor'],
+          ['ruta_almacenamiento', 'TEXT', '-', 'NO', 'URL privada/CDN de la imagen ya sanitizada'],
+          ['exif_eliminado', 'BOOLEAN', 'CHECK (= TRUE)', 'NO', 'Restricción física: impide guardar fotos con GPS/EXIF'],
+          ['ocr_blur_aplicado', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Confirma difuminado de cabecera/número'],
+          ['regiones_difuminadas_json', 'JSONB', '-', 'NO', 'Coordenadas [{x,y,w,h}] pixeladas'],
+          ['hash_sha256', 'CHAR(64)', '-', 'NO', 'Integridad del archivo ya censurado']
+        ]
+      },
+      {
+        layer: 'C3', layerName: 'Capa 03 · Escudo Anti-Doxxing', mods: 'Módulos 04, 10',
+        name: 'reglas_antidoxx', desc: 'Catálogo editable de patrones Regex peruanos (DNI, celulares 9XXXXXXXX, correos, placas).',
+        cols: [
+          ['id_regla', 'SERIAL', 'PK', 'NO', 'ID de regla'],
+          ['nombre', 'VARCHAR(80)', 'UK', 'NO', 'Nombre legible en Panel Admin'],
+          ['patron_regex', 'TEXT', '-', 'NO', 'Expresión regular ejecutada al publicar'],
+          ['reemplazo_etiqueta', 'VARCHAR(50)', '-', 'NO', 'Texto sustituto ej. [DNI CENSURADO]'],
+          ['severidad', 'VARCHAR(20)', 'CHECK', 'NO', 'ENMASCARAR | CUARENTENA | RECHAZAR'],
+          ['activa', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Interruptor ON/OFF del Backoffice'],
+          ['actualizada_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Último cambio de configuración']
+        ]
+      },
+      {
+        layer: 'C3', layerName: 'Capa 03 · Escudo Anti-Doxxing', mods: 'Módulos 04, 10',
+        name: 'intercepciones_antidoxx', desc: 'Bitácora estadística de datos bloqueados para KPIs Admin sin almacenar el dato privado real.',
+        cols: [
+          ['id_intercepcion', 'BIGSERIAL', 'PK', 'NO', 'ID de evento interceptado'],
+          ['id_hilo', 'BIGINT', 'FK -> hilos (SET NULL)', 'SÍ', 'Hilo asociado si llegó a publicarse censurado'],
+          ['id_regla', 'INTEGER', 'FK -> reglas_antidoxx', 'NO', 'Regla Regex que se disparó'],
+          ['fragmento_enmascarado', 'VARCHAR(60)', '-', 'NO', 'Solo versión enmascarada ej. "987***321"'],
+          ['accion_tomada', 'VARCHAR(20)', 'CHECK', 'NO', 'ENMASCARADO | BLOQUEADO | CUARENTENA'],
+          ['detectado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Timestamp del bloqueo']
+        ]
+      },
+      {
+        layer: 'C4', layerName: 'Capa 04 · Tribunal & Admin', mods: 'Módulo 09',
+        name: 'reportes_ciudadanos', desc: 'Denuncias de usuarios; al sumar 3 sobre el mismo hilo, un Trigger lo pasa a cuarentena automática.',
+        cols: [
+          ['id_reporte', 'BIGSERIAL', 'PK', 'NO', 'ID de reporte'],
+          ['id_hilo', 'BIGINT', 'FK -> hilos', 'NO', 'Hilo denunciado'],
+          ['id_sesion_reportante', 'UUID', 'FK -> sesiones_efimeras', 'NO', 'Junto a id_hilo forma UK anti-abuso'],
+          ['motivo', 'VARCHAR(40)', 'CHECK', 'NO', 'DOXXING_DATOS | TELEFONO_DIRECCION | ACOSO_MENOR | SPAM'],
+          ['detalle', 'VARCHAR(250)', '-', 'SÍ', 'Contexto opcional del reportante'],
+          ['reportado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Dispara trg_auto_cuarentena_reportes']
+        ]
+      },
+      {
+        layer: 'C4', layerName: 'Capa 04 · Tribunal & Admin', mods: 'Módulos 09, 10',
+        name: 'casos_tribunal', desc: 'Cola única de revisión para hilos en cuarentena preventiva o auto-interceptados.',
+        cols: [
+          ['id_caso', 'BIGSERIAL', 'PK', 'NO', 'Número de caso (#409 en Módulo 09)'],
+          ['id_hilo', 'BIGINT', 'UK, FK -> hilos', 'NO', 'Relación 1:1 con hilo bajo revisión'],
+          ['origen', 'VARCHAR(25)', 'CHECK', 'NO', 'REPORTES_CIUDADANOS | AUTO_INTERCEPTADO | ESCALADO_ADMIN'],
+          ['total_reportes', 'SMALLINT', 'DEFAULT 0', 'NO', 'Conteo acumulado de denuncias'],
+          ['votos_eliminar', 'INTEGER', 'DEFAULT 0', 'NO', 'Votos del jurado para purgar'],
+          ['votos_censurar_mantener', 'INTEGER', 'DEFAULT 0', 'NO', 'Votos para mantener redactado'],
+          ['estado', 'VARCHAR(25)', 'CHECK', 'NO', 'EN_CUARENTENA | APROBADO_CENSURADO | PURGADO'],
+          ['abierto_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Ingreso a cola'],
+          ['resuelto_en', 'TIMESTAMPTZ', '-', 'SÍ', 'Cierre por jurado o administrador']
+        ]
+      },
+      {
+        layer: 'C4', layerName: 'Capa 04 · Tribunal & Admin', mods: 'Módulo 09',
+        name: 'votos_tribunal', desc: 'Voto individual del jurado comunitario en casos en cuarentena.',
+        cols: [
+          ['id_caso', 'BIGINT', 'PK, FK -> casos_tribunal', 'NO', 'Caso evaluado'],
+          ['id_sesion_jurado', 'UUID', 'PK, FK -> sesiones_efimeras', 'NO', 'Sesión miembro del jurado'],
+          ['veredicto', 'VARCHAR(25)', 'CHECK', 'NO', 'ELIMINAR | CENSURAR_MANTENER'],
+          ['votado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Marca temporal del veredicto']
+        ]
+      },
+      {
+        layer: 'C4', layerName: 'Capa 04 · Tribunal & Admin', mods: 'Módulo 10',
+        name: 'administradores', desc: 'Única tabla con credenciales personales para acceso autenticado al Backoffice.',
+        cols: [
+          ['id_admin', 'SERIAL', 'PK', 'NO', 'ID del operador administrador'],
+          ['usuario', 'VARCHAR(40)', 'UK', 'NO', 'Alias de consola administrativa'],
+          ['correo_institucional', 'VARCHAR(120)', 'UK', 'NO', 'Correo corporativo de acceso'],
+          ['password_hash', 'TEXT', '-', 'NO', 'Contraseña cifrada (Argon2id / bcrypt)'],
+          ['rol', 'VARCHAR(20)', 'CHECK', 'NO', 'SUPERADMIN | MODERADOR'],
+          ['activo', 'BOOLEAN', 'DEFAULT TRUE', 'NO', 'Estado de la cuenta operativa'],
+          ['ultimo_acceso_en', 'TIMESTAMPTZ', '-', 'SÍ', 'Último login registrado']
+        ]
+      },
+      {
+        layer: 'C4', layerName: 'Capa 04 · Tribunal & Admin', mods: 'Módulo 10',
+        name: 'auditoria_admin', desc: 'Registro inmutable de acciones tomadas por administradores sobre casos y reglas Regex.',
+        cols: [
+          ['id_auditoria', 'BIGSERIAL', 'PK', 'NO', 'ID secuencial de bitácora'],
+          ['id_admin', 'INTEGER', 'FK -> administradores', 'NO', 'Administrador que ejecutó la acción'],
+          ['id_caso', 'BIGINT', 'FK -> casos_tribunal (SET NULL)', 'SÍ', 'Caso resuelto si aplica'],
+          ['id_regla', 'INTEGER', 'FK -> reglas_antidoxx (SET NULL)', 'SÍ', 'Regla modificada si aplica'],
+          ['accion', 'VARCHAR(40)', 'CHECK', 'NO', 'APROBAR_CENSURADO | PURGAR_HILO | CREAR_REGEX | TOGGLE_REGEX | ROTACION_CLAVES'],
+          ['motivo', 'VARCHAR(200)', '-', 'SÍ', 'Justificación administrativa'],
+          ['ejecutado_en', 'TIMESTAMPTZ', 'DEFAULT NOW()', 'NO', 'Fecha y hora exacta de auditoría']
+        ]
+      }
+    ];
+
+    const SQL_SCRIPT = `-- =============================================================================
+-- PROYECTO: Wbds 🌶️ — Plataforma Anónima de Chismes e Hilos con Escudo Anti-Doxx
+-- MOTOR:    PostgreSQL 16+
+-- DISEÑO:   3FN (Tercera Forma Normal) · Arquitectura Zero-PII (Cero Datos Personales)
+-- =============================================================================
+
+BEGIN;
+
+-- CAPA 01: IDENTIDAD EFÍMERA, DISFRACES Y SESIONES ANÓNIMAS (Módulos 01, 02, 08)
+CREATE TABLE disfraces_catalogo (
+    id_disfraz        SMALLSERIAL PRIMARY KEY,
+    nombre_alias      VARCHAR(60)  NOT NULL UNIQUE,
+    emoji_avatar      VARCHAR(10)  NOT NULL,
+    descripcion_corta VARCHAR(120) NOT NULL,
+    activo            BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE sesiones_efimeras (
+    id_sesion           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    token_hash          CHAR(64)    NOT NULL UNIQUE,
+    id_disfraz          SMALLINT    NOT NULL REFERENCES disfraces_catalogo(id_disfraz) ON UPDATE CASCADE,
+    alias_personalizado VARCHAR(60) NULL,
+    acepto_reglas_en    TIMESTAMPTZ NOT NULL,
+    creada_en           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expira_en           TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '24 hours'),
+    estado              VARCHAR(20) NOT NULL DEFAULT 'ACTIVA'
+                        CHECK (estado IN ('ACTIVA', 'QUEMADA', 'EXPIRADA', 'SUSPENDIDA')),
+    quemada_en          TIMESTAMPTZ NULL,
+    CONSTRAINT chk_sesiones_expiracion CHECK (expira_en > creada_en)
+);
+
+-- CAPA 02: CORE SOCIAL — CANALES, HILOS, RESPUESTAS Y VERACIDAD (Módulos 03, 05, 06, 07)
+CREATE TABLE canales (
+    id_canal     SMALLSERIAL PRIMARY KEY,
+    slug         VARCHAR(30)  NOT NULL UNIQUE,
+    nombre       VARCHAR(40)  NOT NULL,
+    icono_emoji  VARCHAR(10)  NOT NULL,
+    descripcion  VARCHAR(160) NOT NULL,
+    orden        SMALLINT     NOT NULL DEFAULT 0,
+    activo       BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE hilos (
+    id_hilo             BIGSERIAL   PRIMARY KEY,
+    codigo_publico      VARCHAR(12) NOT NULL UNIQUE,
+    id_sesion_autor     UUID        NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE SET NULL,
+    alias_snapshot      VARCHAR(60) NOT NULL,
+    emoji_snapshot      VARCHAR(10) NOT NULL,
+    id_canal            SMALLINT    NOT NULL REFERENCES canales(id_canal) ON UPDATE CASCADE,
+    nivel_picante       SMALLINT    NOT NULL CHECK (nivel_picante IN (1, 2, 3)),
+    contenido_censurado VARCHAR(400) NOT NULL CHECK (char_length(trim(contenido_censurado)) > 0),
+    encuesta_activa     BOOLEAN     NOT NULL DEFAULT TRUE,
+    total_ajies         INTEGER     NOT NULL DEFAULT 0 CHECK (total_ajies >= 0),
+    votos_real          INTEGER     NOT NULL DEFAULT 0 CHECK (votos_real >= 0),
+    votos_mentira       INTEGER     NOT NULL DEFAULT 0 CHECK (votos_mentira >= 0),
+    total_respuestas    INTEGER     NOT NULL DEFAULT 0 CHECK (total_respuestas >= 0),
+    puntaje_termometro  NUMERIC(6,2) NOT NULL DEFAULT 0.00 CHECK (puntaje_termometro BETWEEN 0 AND 100),
+    estado              VARCHAR(20) NOT NULL DEFAULT 'PUBLICADO'
+                        CHECK (estado IN ('PUBLICADO', 'CUARENTENA', 'ELIMINADO', 'EXPIRADO')),
+    tuvo_autocensura    BOOLEAN     NOT NULL DEFAULT FALSE,
+    publicado_en        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expira_en           TIMESTAMPTZ NULL
+);
+
+CREATE INDEX idx_hilos_feed_reciente ON hilos (estado, id_canal, publicado_en DESC) WHERE estado = 'PUBLICADO';
+CREATE INDEX idx_hilos_termometro    ON hilos (puntaje_termometro DESC, total_ajies DESC) WHERE estado = 'PUBLICADO';
+CREATE INDEX idx_hilos_busqueda_fts  ON hilos USING GIN (to_tsvector('spanish', contenido_censurado));
+
+CREATE TABLE respuestas (
+    id_respuesta        BIGSERIAL   PRIMARY KEY,
+    id_hilo             BIGINT      NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    id_respuesta_padre  BIGINT      NULL REFERENCES respuestas(id_respuesta) ON DELETE CASCADE,
+    id_sesion_autor     UUID        NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE SET NULL,
+    alias_snapshot      VARCHAR(60) NOT NULL,
+    emoji_snapshot      VARCHAR(10) NOT NULL,
+    etiqueta_rol        VARCHAR(30) NULL,
+    contenido_censurado VARCHAR(280) NOT NULL,
+    estado              VARCHAR(20) NOT NULL DEFAULT 'PUBLICADO'
+                        CHECK (estado IN ('PUBLICADO', 'OCULTA', 'ELIMINADA')),
+    creado_en           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE reacciones_aji (
+    id_sesion  UUID NOT NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE CASCADE,
+    id_hilo    BIGINT NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    creado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (id_sesion, id_hilo)
+);
+
+CREATE TABLE votos_veracidad (
+    id_sesion  UUID NOT NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE CASCADE,
+    id_hilo    BIGINT NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    es_real    BOOLEAN NOT NULL,
+    votado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (id_sesion, id_hilo)
+);
+
+CREATE TABLE guardados_baul (
+    id_sesion   UUID NOT NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE CASCADE,
+    id_hilo     BIGINT NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    guardado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (id_sesion, id_hilo)
+);
+
+CREATE TABLE hashtags (
+    id_hashtag        SERIAL PRIMARY KEY,
+    etiqueta          VARCHAR(50) NOT NULL UNIQUE CHECK (etiqueta LIKE '#%'),
+    total_menciones   INTEGER NOT NULL DEFAULT 1,
+    ultima_mencion_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE hilos_hashtags (
+    id_hilo     BIGINT  NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    id_hashtag  INTEGER NOT NULL REFERENCES hashtags(id_hashtag) ON DELETE CASCADE,
+    PRIMARY KEY (id_hilo, id_hashtag)
+);
+
+-- CAPA 03: ESCUDO ANTI-DOXXING Y CAPTURAS SEGURAS (Módulos 04 y 10)
+CREATE TABLE adjuntos_ampay (
+    id_adjunto                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_hilo                   BIGINT NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    ruta_almacenamiento       TEXT NOT NULL,
+    exif_eliminado            BOOLEAN NOT NULL DEFAULT TRUE CHECK (exif_eliminado = TRUE),
+    ocr_blur_aplicado         BOOLEAN NOT NULL DEFAULT TRUE,
+    regiones_difuminadas_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    hash_sha256               CHAR(64) NOT NULL,
+    creado_en                 TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE reglas_antidoxx (
+    id_regla           SERIAL PRIMARY KEY,
+    nombre             VARCHAR(80) NOT NULL UNIQUE,
+    patron_regex       TEXT NOT NULL,
+    reemplazo_etiqueta VARCHAR(50) NOT NULL,
+    severidad          VARCHAR(20) NOT NULL CHECK (severidad IN ('ENMASCARAR', 'CUARENTENA', 'RECHAZAR')),
+    activa             BOOLEAN NOT NULL DEFAULT TRUE,
+    actualizada_en     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE intercepciones_antidoxx (
+    id_intercepcion       BIGSERIAL PRIMARY KEY,
+    id_hilo               BIGINT NULL REFERENCES hilos(id_hilo) ON DELETE SET NULL,
+    id_regla              INTEGER NOT NULL REFERENCES reglas_antidoxx(id_regla) ON UPDATE CASCADE,
+    fragmento_enmascarado VARCHAR(60) NOT NULL,
+    accion_tomada         VARCHAR(20) NOT NULL CHECK (accion_tomada IN ('ENMASCARADO', 'BLOQUEADO', 'CUARENTENA')),
+    detectado_en          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- CAPA 04: MODERACIÓN COMUNITARIA, TRIBUNAL Y BACKOFFICE ADMIN (Módulos 09 y 10)
+CREATE TABLE reportes_ciudadanos (
+    id_reporte           BIGSERIAL PRIMARY KEY,
+    id_hilo              BIGINT NOT NULL REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    id_sesion_reportante UUID NOT NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE CASCADE,
+    motivo               VARCHAR(40) NOT NULL
+                         CHECK (motivo IN ('DOXXING_DATOS', 'TELEFONO_DIRECCION', 'ACOSO_MENOR', 'SPAM')),
+    detalle              VARCHAR(250) NULL,
+    reportado_en         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_reporte_sesion_hilo UNIQUE (id_hilo, id_sesion_reportante)
+);
+
+CREATE TABLE casos_tribunal (
+    id_caso                 BIGSERIAL PRIMARY KEY,
+    id_hilo                 BIGINT NOT NULL UNIQUE REFERENCES hilos(id_hilo) ON DELETE CASCADE,
+    origen                  VARCHAR(25) NOT NULL CHECK (origen IN ('REPORTES_CIUDADANOS', 'AUTO_INTERCEPTADO', 'ESCALADO_ADMIN')),
+    total_reportes          SMALLINT NOT NULL DEFAULT 0,
+    votos_eliminar          INTEGER NOT NULL DEFAULT 0,
+    votos_censurar_mantener INTEGER NOT NULL DEFAULT 0,
+    estado                  VARCHAR(25) NOT NULL DEFAULT 'EN_CUARENTENA'
+                            CHECK (estado IN ('EN_CUARENTENA', 'APROBADO_CENSURADO', 'PURGADO')),
+    abierto_en              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    resuelto_en             TIMESTAMPTZ NULL
+);
+
+CREATE TABLE votos_tribunal (
+    id_caso          BIGINT NOT NULL REFERENCES casos_tribunal(id_caso) ON DELETE CASCADE,
+    id_sesion_jurado UUID NOT NULL REFERENCES sesiones_efimeras(id_sesion) ON DELETE CASCADE,
+    veredicto        VARCHAR(25) NOT NULL CHECK (veredicto IN ('ELIMINAR', 'CENSURAR_MANTENER')),
+    votado_en        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (id_caso, id_sesion_jurado)
+);
+
+CREATE TABLE administradores (
+    id_admin             SERIAL PRIMARY KEY,
+    usuario              VARCHAR(40) NOT NULL UNIQUE,
+    correo_institucional VARCHAR(120) NOT NULL UNIQUE,
+    password_hash        TEXT NOT NULL,
+    rol                  VARCHAR(20) NOT NULL CHECK (rol IN ('SUPERADMIN', 'MODERADOR')),
+    activo               BOOLEAN NOT NULL DEFAULT TRUE,
+    ultimo_acceso_en     TIMESTAMPTZ NULL
+);
+
+CREATE TABLE auditoria_admin (
+    id_auditoria BIGSERIAL PRIMARY KEY,
+    id_admin     INTEGER NOT NULL REFERENCES administradores(id_admin),
+    id_caso      BIGINT NULL REFERENCES casos_tribunal(id_caso) ON DELETE SET NULL,
+    id_regla     INTEGER NULL REFERENCES reglas_antidoxx(id_regla) ON DELETE SET NULL,
+    accion       VARCHAR(40) NOT NULL
+                 CHECK (accion IN ('APROBAR_CENSURADO', 'PURGAR_HILO', 'CREAR_REGEX', 'TOGGLE_REGEX', 'ROTACION_CLAVES')),
+    motivo       VARCHAR(200) NULL,
+    ejecutado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- TRIGGER DESTACADO: Cuarentena Automática al alcanzar 3 reportes ciudadanos
+CREATE OR REPLACE FUNCTION fn_trg_auto_cuarentena() RETURNS TRIGGER AS $$
+DECLARE v_conteo INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO v_conteo FROM reportes_ciudadanos WHERE id_hilo = NEW.id_hilo;
+    IF v_conteo >= 3 THEN
+        UPDATE hilos SET estado = 'CUARENTENA' WHERE id_hilo = NEW.id_hilo AND estado = 'PUBLICADO';
+        INSERT INTO casos_tribunal (id_hilo, origen, total_reportes, estado)
+        VALUES (NEW.id_hilo, 'REPORTES_CIUDADANOS', v_conteo, 'EN_CUARENTENA')
+        ON CONFLICT (id_hilo) DO UPDATE SET total_reportes = EXCLUDED.total_reportes;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_auto_cuarentena_reportes
+AFTER INSERT ON reportes_ciudadanos
+FOR EACH ROW EXECUTE FUNCTION fn_trg_auto_cuarentena();
+
+COMMIT;
+
+-- Nota: El archivo completo con los 5 triggers (Scoville, Ajíes, Veracidad, Respuestas, Cuarentena)
+-- y datos semilla completos está listo para descargar en database/wbds_schema.sql`;
+
+    function setTab(id) {
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.db-sec').forEach(s => s.classList.add('hidden'));
+      document.getElementById('sec-' + id).classList.remove('hidden');
+    }
+
+    let zoomed = false;
+    function toggleZoom() {
+      zoomed = !zoomed;
+      const img = document.getElementById('erd-img');
+      const vp = document.getElementById('erd-viewport');
+      if (zoomed) {
+        img.classList.remove('max-w-full', 'cursor-zoom-in');
+        img.classList.add('max-w-none', 'w-[1800px]', 'cursor-zoom-out');
+        vp.classList.remove('justify-center');
+      } else {
+        img.classList.add('max-w-full', 'cursor-zoom-in');
+        img.classList.remove('max-w-none', 'w-[1800px]', 'cursor-zoom-out');
+        vp.classList.add('justify-center');
+      }
+    }
+
+    function badgeHTML(keyText) {
+      if (!keyText || keyText === '-') return '<span class="text-mute">—</span>';
+      return keyText.split(',').map(part => {
+        const p = part.trim();
+        let cls = 'bg-slate text-soft border border-line';
+        if (p.startsWith('PK')) cls = 'pk-badge';
+        else if (p.startsWith('FK')) cls = 'fk-badge';
+        else if (p.startsWith('UK')) cls = 'uk-badge';
+        return `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${cls} mr-1">${p}</span>`;
+      }).join('');
+    }
+
+    function renderDict() {
+      const q = document.getElementById('dict-search').value.toLowerCase().trim();
+      const layer = document.getElementById('dict-layer').value;
+      const box = document.getElementById('dict-container');
+
+      const filtered = TABLES.filter(t => {
+        if (layer !== 'all' && t.layer !== layer) return false;
+        if (!q) return true;
+        return t.name.toLowerCase().includes(q)
+          || t.desc.toLowerCase().includes(q)
+          || t.mods.toLowerCase().includes(q)
+          || t.cols.some(c => c[0].toLowerCase().includes(q) || c[4].toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="p-10 text-center border border-line rounded-3xl bg-coal text-mute text-sm">No se encontraron tablas o columnas con ese criterio.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(t => `
+        <article class="border border-line rounded-3xl bg-coal overflow-hidden">
+          <div class="px-6 py-4 bg-ink border-b border-line flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-base font-bold text-white">${t.name}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate text-soft">${t.layerName}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-chili/15 text-chili border border-chili/30 font-bold">${t.mods}</span>
+              </div>
+              <p class="text-xs text-mute mt-1">${t.desc}</p>
+            </div>
+            <span class="text-[11px] font-mono text-mute">${t.cols.length} atributos</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate/60 text-mute font-mono uppercase text-[10px] border-b border-line">
+                <tr>
+                  <th class="px-5 py-2.5">Atributo</th>
+                  <th class="px-5 py-2.5">Tipo SQL</th>
+                  <th class="px-5 py-2.5">Llave / Restricción</th>
+                  <th class="px-5 py-2.5">Nulo</th>
+                  <th class="px-5 py-2.5">Descripción Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line/60">
+                ${t.cols.map(c => `
+                  <tr class="hover:bg-ink/50">
+                    <td class="px-5 py-2.5 font-mono font-bold text-white">${c[0]}</td>
+                    <td class="px-5 py-2.5 font-mono text-emerald-400">${c[1]}</td>
+                    <td class="px-5 py-2.5">${badgeHTML(c[2])}</td>
+                    <td class="px-5 py-2.5 font-mono ${c[3] === 'NO' ? 'text-chili font-bold' : 'text-mute'}">${c[3]}</td>
+                    <td class="px-5 py-2.5 text-soft">${c[4]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    let activeSQL = SQL_SCRIPT;
+    function copySQL() {
+      navigator.clipboard?.writeText(activeSQL);
+      const btn = document.getElementById('copy-sql-btn');
+      btn.textContent = '✓ SQL Copiado al Portapapeles';
+      setTimeout(() => { btn.textContent = '📋 Copiar Todo el SQL'; }, 2200);
+    }
+
+    document.getElementById('sql-code').textContent = activeSQL;
+    fetch('database/wbds_schema.sql')
+      .then(r => r.ok ? r.text() : null)
+      .then(txt => {
+        if (txt) {
+          activeSQL = txt;
+          document.getElementById('sql-code').textContent = txt;
+        }
+      })
+      .catch(() => {});
+    renderDict();
+  </script>
+</body>
+</html>

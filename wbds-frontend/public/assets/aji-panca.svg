@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="107.351" height="159.507" viewBox="0 0 107.351 159.507">
+  <defs>
+    <filter id="filter-1" filterUnits="userSpaceOnUse" x="-2" y="20.15" width="111.351" height="141.357" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4"/></filter>
+    <linearGradient id="linear-gradient-1" x1="22.342" y1="35.507" x2="82.342" y2="145.507" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ac252b"/>
+      <stop offset="0.34" stop-color="#7d1119"/>
+      <stop offset="0.72" stop-color="#4c070d"/>
+      <stop offset="1" stop-color="#2a0306"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="21.342" y1="24.507" x2="75.342" y2="43.507" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4e7d34"/>
+      <stop offset="0.55" stop-color="#2d5924"/>
+      <stop offset="1" stop-color="#183615"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="43.342" y1="26.507" x2="68.342" y2="1.507" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#274f1e"/>
+      <stop offset="0.6" stop-color="#4c7c34"/>
+      <stop offset="1" stop-color="#729947"/>
+    </linearGradient>
+  </defs>
+  <title>Wbds — Ají Panca Perú (Web)</title>
+  <g id="Aji_Panca_Peruano" data-name="Aji Panca Peruano">
+    <g filter="url(#filter-1)">
+      <path id="PancaGlow" d="M28.342 35.507 C52.342 30.507 84.342 39.507 93.342 59.507 C100.342 78.507 88.342 94.507 68.342 103.507 C50.342 111.507 38.342 116.507 40.342 125.507 C42.342 133.507 57.342 135.507 71.342 129.507 C77.342 126.507 83.342 128.507 83.342 134.507 C82.342 141.507 70.342 147.507 53.342 147.507 C26.342 147.507 9.342 133.507 12.342 113.507 C15.342 94.507 40.342 85.507 57.342 76.507 C69.342 69.507 70.342 58.507 58.342 52.507 C46.342 47.507 30.342 49.507 22.342 44.507 C18.342 41.507 21.342 36.507 28.342 35.507 Z" fill="#8a1822" opacity="0.26"/>
+    </g>
+    <path id="PancaCuerpo" d="M27.342 33.507 C48.342 29.507 82.342 36.507 94.342 56.507 C104.342 73.507 94.342 92.507 72.342 102.507 C53.342 111.507 38.342 115.507 39.342 125.507 C40.342 133.507 54.342 136.507 68.342 131.507 C75.342 128.507 81.342 128.507 83.342 132.507 C85.342 138.507 75.342 146.507 56.342 147.507 C29.342 148.507 10.342 134.507 12.342 114.507 C14.342 94.507 39.342 85.507 56.342 76.507 C68.342 69.507 70.342 58.507 59.342 52.507 C48.342 46.507 31.342 48.507 22.342 43.507 C17.342 40.507 20.342 34.507 27.342 33.507 Z" fill="url(#linear-gradient-1)" stroke="#c4453d" stroke-width="0.9" stroke-linejoin="round"/>
+    <path id="PancaSurcoPrincipal" d="M38.342 40.507 C60.342 40.507 85.342 51.507 85.342 71.507 C85.342 87.507 62.342 94.507 44.342 103.507 C29.342 111.507 24.342 125.507 35.342 135.507 C45.342 143.507 63.342 143.507 75.342 137.507 C61.342 141.507 42.342 137.507 36.342 127.507 C30.342 117.507 38.342 107.507 54.342 99.507 C71.342 90.507 91.342 83.507 91.342 67.507 C91.342 50.507 67.342 37.507 38.342 40.507 Z" fill="#280205" opacity="0.82"/>
+    <path id="PancaSurcoHombro" d="M52.342 44.507 C68.342 48.507 78.342 59.507 75.342 71.507 C72.342 79.507 61.342 84.507 50.342 89.507 C60.342 83.507 68.342 75.507 69.342 67.507 C70.342 57.507 62.342 49.507 52.342 44.507 Z" fill="#220204" opacity="0.65"/>
+    <path id="PancaRelieveLuz" d="M48.342 36.507 C70.342 38.507 88.342 49.507 92.342 65.507 C94.342 77.507 88.342 87.507 78.342 92.507 C85.342 83.507 88.342 73.507 85.342 63.507 C81.342 50.507 66.342 40.507 48.342 36.507 Z" fill="#d44b42" opacity="0.72"/>
+    <path id="PancaLuzInferior" d="M34.342 94.507 C23.342 102.507 17.342 114.507 20.342 125.507 C23.342 134.507 32.342 141.507 46.342 143.507 C34.342 138.507 27.342 131.507 25.342 121.507 C23.342 112.507 27.342 102.507 34.342 94.507 Z" fill="#b83232" opacity="0.65"/>
+    <path id="PancaBrillo" d="M72.342 48.507 C81.342 54.507 85.342 62.507 83.342 71.507" fill="none" stroke="#f09d8d" stroke-width="2.2" stroke-linecap="round" stroke-miterlimit="10" opacity="0.55"/>
+    <path id="PancaCaliz" d="M19.342 37.507 C23.342 27.507 37.342 23.507 51.342 24.507 C64.342 25.507 74.342 30.507 77.342 39.507 C71.342 42.507 65.342 38.507 60.342 42.507 C55.342 46.507 49.342 39.507 43.342 43.507 C37.342 46.507 31.342 39.507 26.342 42.507 C22.342 44.507 19.342 40.507 19.342 37.507 Z" fill="url(#linear-gradient-2)" stroke="#6d9645" stroke-width="0.8" stroke-linejoin="round"/>
+    <path id="PancaTallo" d="M43.342 26.507 C44.342 13.507 53.342 4.507 64.342 0.507 C68.342 -0.493 71.342 3.507 68.342 6.507 C59.342 10.507 54.342 17.507 53.342 27.507 Z" fill="url(#linear-gradient-3)" stroke="#1c3815" stroke-width="0.7" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wbds 🌶️ — Suite Completa de Interfaces y Módulos (Presentación de Proyecto)</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            ink:   '#0b0b0d',
+            coal:  '#141417',
+            slate: '#1d1e22',
+            line:  '#2a2b31',
+            mute:  '#9a9ca5',
+            soft:  '#d6d7dc',
+            chili: '#e8202f',
+            chiliDark: '#b3101c'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #0b0b0d;
+      --coal: #141417;
+      --slate: #1d1e22;
+      --line: #2a2b31;
+      --mute: #9a9ca5;
+      --soft: #d6d7dc;
+      --chili: #e8202f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: #08080a;
+      color: #f4f4f5;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Bricolage Grotesque', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .b-ink {
+      color: #0b0b0d;
+      -webkit-text-stroke: 2px #6b6d76;
+      paint-order: stroke fill;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animación del Ají en Llamas (Logo Wbds) */
+    .brand-logo { cursor: pointer; position: relative; }
+    .chili-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(.2,1.3,.4,1);
+    }
+    .brand-logo:hover .chili-wrap {
+      animation: chiliShake 0.45s infinite alternate ease-in-out;
+      filter: drop-shadow(0 0 12px rgba(232,32,47,0.9)) drop-shadow(0 -5px 16px rgba(255,145,0,0.85));
+    }
+    .flame-layer {
+      opacity: 0;
+      transform: scale(0.5) translateY(6px);
+      transform-origin: center bottom;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .brand-logo:hover .flame-layer {
+      opacity: 1;
+      transform: scale(1.08) translateY(0);
+      animation: flameFlicker 0.3s infinite alternate ease-in-out;
+    }
+    @keyframes chiliShake {
+      0%   { transform: rotate(-6deg) scale(1.06); }
+      50%  { transform: rotate(5deg) scale(1.12) translateY(-2px); }
+      100% { transform: rotate(-4deg) scale(1.09); }
+    }
+    @keyframes flameFlicker {
+      0%   { transform: scale(1, 0.95) rotate(-3deg); }
+      100% { transform: scale(1.1, 1.14) rotate(3deg) translateY(-2px); }
+    }
+
+    /* Botones activos de navegación */
+    .nav-pill.active {
+      background: #e8202f !important;
+      color: #ffffff !important;
+      border-color: #e8202f !important;
+      box-shadow: 0 0 20px rgba(232,32,47,0.35);
+    }
+
+    /* Ventana Mockup Frame */
+    .browser-frame {
+      background: #0b0b0d;
+      border: 1px solid #2a2b31;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0,0,0,0.85);
+    }
+    .browser-bar {
+      background: #141417;
+      border-bottom: 1px solid #2a2b31;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; }
+    .url-box {
+      background: #0b0b0d;
+      border: 1px solid #2a2b31;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #9a9ca5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .thread-spine {
+      position: relative;
+    }
+    .thread-spine::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 42px;
+      bottom: -14px;
+      width: 2px;
+      background: #2a2b31;
+    }
+    .redacted-tag {
+      background: rgba(232,32,47,0.18);
+      border: 1px dashed #e8202f;
+      color: #ff8a93;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .blur-preview {
+      filter: blur(5px);
+      transition: filter 0.25s ease;
+    }
+    .blur-preview:hover {
+      filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR DE SUSTENTACIÓN / PRESENTACIÓN DE PROYECTO
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-ink/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-[1600px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Identidad del Proyecto -->
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="brand-logo inline-flex items-end select-none gap-[1px] group" title="Pasa el cursor para encender el ají">
+          <span class="font-display text-2xl font-extrabold tracking-tight text-[#8d8f98] leading-none">W</span>
+          <span class="font-display text-2xl font-extrabold tracking-tight b-ink leading-none">b</span>
+          <span class="font-display text-2xl font-extrabold tracking-tight text-white leading-none">d</span>
+          <span class="chili-wrap w-6 h-7 -ml-0.5 -mb-0.5">
+            <svg viewBox="0 0 64 76" class="w-full h-full overflow-visible">
+              <g class="flame-layer">
+                <path d="M32 4 C24 16, 12 22, 16 38 C18 48, 46 48, 48 36 C52 22, 38 16, 32 4 Z" fill="#ff7b00" opacity="0.85"/>
+                <path d="M32 12 C26 22, 20 26, 22 38 C24 46, 40 46, 42 36 C44 26, 36 20, 32 12 Z" fill="#ffd000"/>
+              </g>
+              <path d="M29 18 C27 11, 31 6, 38 5" stroke="#2ea043" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M23 20 C27 17, 33 17, 36 21" stroke="#2ea043" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M22 20 C14 29, 14 46, 25 58 C33 67, 45 71, 52 67 C55 65, 53 61, 49 60 C40 58, 33 50, 34 38 C35 29, 36 22, 22 20 Z" fill="#e8202f"/>
+              <path d="M23 25 C19 33, 20 44, 27 53" stroke="#ff8a93" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+            </svg>
+          </span>
+        </a>
+        <div class="h-5 w-[1px] bg-line"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white uppercase tracking-wider">Expediente de Interfaces & Módulos</span>
+            <span class="text-[10px] font-mono bg-chili/15 text-chili border border-chili/40 px-2 py-0.5 rounded-full font-bold">10 MÓDULOS COMPLETOS</span>
+          </div>
+          <p class="text-[11px] text-mute hidden sm:block">Plataforma Web de Chismes e Hilos Anónimos con Moderación Anti-Doxxing Automatizada</p>
+        </div>
+      </div>
+
+      <!-- Controles de Modo Presentación -->
+      <div class="flex items-center gap-2">
+        <div class="hidden xl:flex items-center gap-1.5 text-[11px] text-mute bg-coal border border-line px-3 py-1.5 rounded-full">
+          <span>Usa</span>
+          <kbd class="px-1.5 py-0.5 bg-slate border border-line rounded text-white font-mono text-[10px]">←</kbd>
+          <kbd class="px-1.5 py-0.5 bg-slate border border-line rounded text-white font-mono text-[10px]">→</kbd>
+          <span>para exponer</span>
+        </div>
+        <button onclick="prevSlide()" class="px-3 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition flex items-center gap-1">
+          ← Anterior
+        </button>
+        <button onclick="nextSlide()" class="px-3 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-xs font-bold text-soft transition flex items-center gap-1">
+          Siguiente →
+        </button>
+        <a href="modelo-bd.html" class="px-3.5 py-1.5 rounded-full bg-coal hover:bg-slate border border-line text-white text-xs font-bold transition flex items-center gap-1.5">
+          <span>🗄️ Modelo de BD (DER)</span>
+        </a>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-full bg-chili hover:bg-chiliDark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-chili/20">
+          <span>Probar Demo en Vivo</span> ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Barra de Pestañas de los 10 Módulos + Mapa + Galería -->
+    <div class="border-t border-line/70 bg-coal/80">
+      <div class="max-w-[1600px] mx-auto px-4 md:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="selectModule('map')" id="pill-map" class="nav-pill active shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-soft hover:text-white text-xs font-bold transition">
+          🗺️ Mapa de Arquitectura (10 Módulos)
+        </button>
+        <button onclick="selectModule('all')" id="pill-all" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-soft hover:text-white text-xs font-bold transition">
+          🖥️ Ver Todas las Pantallas (10/10)
+        </button>
+        <div class="h-4 w-[1px] bg-line shrink-0 mx-1"></div>
+        <button onclick="selectModule('m1')" id="pill-m1" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">01. Landing & Reglas</button>
+        <button onclick="selectModule('m2')" id="pill-m2" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">02. Generador de Disfraz</button>
+        <button onclick="selectModule('m3')" id="pill-m3" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">03. Muro Principal (Feed)</button>
+        <button onclick="selectModule('m4')" id="pill-m4" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">04. Publicador Anti-Doxx</button>
+        <button onclick="selectModule('m5')" id="pill-m5" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">05. Detalle de Hilo</button>
+        <button onclick="selectModule('m6')" id="pill-m6" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">06. El Termómetro (Ranking)</button>
+        <button onclick="selectModule('m7')" id="pill-m7" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">07. Explorador & Búsqueda</button>
+        <button onclick="selectModule('m8')" id="pill-m8" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">08. Mi Baúl & Guardados</button>
+        <button onclick="selectModule('m9')" id="pill-m9" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">09. Denuncias & Tribunal</button>
+        <button onclick="selectModule('m10')" id="pill-m10" class="nav-pill shrink-0 px-3 py-1.5 rounded-full border border-line bg-ink text-mute hover:text-white text-xs font-semibold transition">10. Panel Admin (Backoffice)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS E INTERFACES
+       ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 md:px-6 py-8 space-y-14">
+
+    <!-- ===================================================================
+         VISTA 00: MAPA DE ARQUITECTURA FUNCIONAL Y MÓDULOS (PARA SUSTENTACIÓN)
+         =================================================================== -->
+    <section id="sec-map" class="mod-section space-y-8">
+      <div class="border border-line rounded-3xl bg-gradient-to-b from-coal to-ink p-6 md:p-10 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-chili font-bold">Lámina Ejecutiva de Sustentación · Arquitectura Funcional</span>
+            <h1 class="font-display text-3xl md:text-4xl font-extrabold text-white mt-1">Estructura Completa del Sistema <span class="text-[#8d8f98]">W</span><span class="b-ink">b</span><span class="text-white">d</span><span class="text-chili">s 🌶️</span></h1>
+            <p class="text-sm text-mute mt-1 max-w-3xl">
+              Red social efímera basada en hilos rápidos (inspirada en la agilidad de X/Twitter y el anonimato sin registro de 4chan), diseñada con un motor preventivo de filtrado de datos personales (Anti-Doxxing).
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-ink border border-line rounded-2xl px-4 py-3 text-center">
+              <p class="font-display text-2xl font-extrabold text-white">10</p>
+              <p class="text-[11px] text-mute font-mono uppercase">Módulos UI</p>
+            </div>
+            <div class="bg-ink border border-line rounded-2xl px-4 py-3 text-center">
+              <p class="font-display text-2xl font-extrabold text-chili">0%</p>
+              <p class="text-[11px] text-mute font-mono uppercase">Datos Personales</p>
+            </div>
+            <div class="bg-ink border border-line rounded-2xl px-4 py-3 text-center">
+              <p class="font-display text-2xl font-extrabold text-emerald-400">Regex+IA</p>
+              <p class="text-[11px] text-mute font-mono uppercase">Filtro Anti-Doxx</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Pilares de Módulos (Diagrama de Bloques Clickeables) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mt-8">
+          
+          <!-- Pilar 1: Acceso y Privacidad -->
+          <div class="border border-line rounded-2xl bg-ink p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-slate text-soft">Capa 01 · Onboarding & Sesión</span>
+                <span class="text-lg">🎭</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold text-white">Identidad Efímera Cero-Registro</h3>
+              <p class="text-xs text-mute mt-1 leading-relaxed">El usuario ingresa sin correo, teléfono ni rastreo IP, recibiendo un disfraz temporal rotativo.</p>
+              
+              <div class="mt-4 space-y-2.5">
+                <div onclick="selectModule('m1')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 01 · Landing & Manifiesto</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Portada, propuesta de valor y pacto de convivencia sin exposición personal.</p>
+                </div>
+                <div onclick="selectModule('m2')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 02 · El Vestidor (Disfraces)</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Generador de alias anónimo ("Vecino del 3B"), llave de sesión temporal y PIN local.</p>
+                </div>
+                <div onclick="selectModule('m8')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 08 · Mi Baúl & Botón Pánico</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Historial de la sesión actual, guardados y destrucción instantánea del disfraz.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilar 2: Interacción Social e Hilos -->
+          <div class="border border-line rounded-2xl bg-ink p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-chili/15 text-chili border border-chili/30">Capa 02 · Core Social</span>
+                <span class="text-lg">🌶️</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold text-white">Motor de Hilos & Veracidad</h3>
+              <p class="text-xs text-mute mt-1 leading-relaxed">Publicación ágil estilo X con clasificación de picante y votación comunitaria de credibilidad.</p>
+
+              <div class="mt-4 space-y-2.5">
+                <div onclick="selectModule('m3')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 03 · Muro Principal (Feed)</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Feed de 3 columnas, pestañas por canal, tarjetas de chisme y votación "¿Te lo crees?".</p>
+                </div>
+                <div onclick="selectModule('m4')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 04 · Publicador Anti-Doxx</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Editor con bloqueo automático de DNI/celulares y pixelador de capturas de pantalla.</p>
+                </div>
+                <div onclick="selectModule('m5')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 05 · Vista Detalle de Hilo</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Árbol de respuestas anidadas con línea conectora, citas y barra de consenso.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilar 3: Descubrimiento y Ranking -->
+          <div class="border border-line rounded-2xl bg-ink p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">Capa 03 · Descubrimiento</span>
+                <span class="text-lg">🔥</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold text-white">Ranking Scoville & Exploración</h3>
+              <p class="text-xs text-mute mt-1 leading-relaxed">Algoritmo de temperatura que ordena los temas según velocidad de reacciones y debates.</p>
+
+              <div class="mt-4 space-y-2.5">
+                <div onclick="selectModule('m6')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 06 · El Termómetro en Vivo</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Ranking de los chismes más calientes (100°C Bomba), métricas por canal y top semanal.</p>
+                </div>
+                <div onclick="selectModule('m7')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 07 · Explorador y Filtros</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Búsqueda avanzada por canal (La U, Chamba, Amores, Huevadas), nivel de ají y veracidad.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilar 4: Seguridad, Moderación y Backoffice -->
+          <div class="border border-line rounded-2xl bg-ink p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Capa 04 · Gobernanza & Admin</span>
+                <span class="text-lg">🛡️</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold text-white">Protección Legal & Backoffice</h3>
+              <p class="text-xs text-mute mt-1 leading-relaxed">Sistema mixto de moderación comunitaria y panel administrativo con filtros automáticos.</p>
+
+              <div class="mt-4 space-y-2.5">
+                <div onclick="selectModule('m9')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 09 · Tribunal Anti-Doxxing</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Reporte ciudadano y jurado comunitario para ocultar publicaciones que expongan datos privados.</p>
+                </div>
+                <div onclick="selectModule('m10')" class="cursor-pointer group p-3 rounded-xl bg-coal border border-line hover:border-chili transition">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white group-hover:text-chili">Módulo 10 · Panel Admin (Backoffice)</span>
+                    <span class="text-[10px] font-mono text-mute">Ver UI →</span>
+                  </div>
+                  <p class="text-[11px] text-mute mt-1">Dashboard de control con KPIs, cola de cuarentena, reglas Regex (DNI/Teléfonos) y auditoría.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Botón inferior para abrir todas las pantallas o iniciar recorrido -->
+        <div class="mt-8 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-xs text-mute">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>Haz clic en cualquier módulo de arriba para proyectar su interfaz en grande, o pulsa <b>"Ver Todas las Pantallas"</b> para desplazarte por las 10 vistas.</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="selectModule('m1')" class="px-4 py-2 rounded-full bg-chili hover:bg-chiliDark text-white text-xs font-bold transition">
+              Iniciar Recorrido Paso a Paso (Módulo 01 → 10)
+            </button>
+            <button onclick="selectModule('all')" class="px-4 py-2 rounded-full bg-coal hover:bg-slate border border-line text-white text-xs font-bold transition">
+              Ver las 10 Pantallas en Cascada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 01: LANDING PAGE & MANIFIESTO DE CONVIVENCIA
+         =================================================================== -->
+    <section id="sec-m1" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 01 · Portal de Bienvenida y Reglas</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Landing Page & Pacto de Anonimato ("Anónimo, no impune")</h2>
+          <p class="text-xs text-mute">Primera pantalla que explica el concepto del proyecto, garantiza cero rastreo de identidad y exige aceptar las normas anti-doxxing antes de entrar.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/bienvenida</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots">
+            <span class="dot bg-[#ff5f56]"></span>
+            <span class="dot bg-[#ffbd2e]"></span>
+            <span class="dot bg-[#27c93f]"></span>
+          </div>
+          <div class="url-box">🔒 https://wbds.pe/bienvenida</div>
+          <span class="text-[11px] font-mono text-mute">1440 × 900</span>
+        </div>
+
+        <div class="p-8 md:p-14 bg-ink relative overflow-hidden">
+          <!-- Luz ambiental sutil -->
+          <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[550px] h-[250px] bg-chili/10 blur-[110px] pointer-events-none"></div>
+
+          <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Columna Hero Izquierda -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coal border border-line text-xs text-soft">
+                <span>🌶️</span>
+                <span>Red anónima de chismes, floro de pasillo y una que otra <b>huevada</b></span>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-end gap-1 select-none">
+                  <span class="font-display text-6xl font-extrabold text-[#8d8f98] leading-none">W</span>
+                  <span class="font-display text-6xl font-extrabold b-ink leading-none">b</span>
+                  <span class="font-display text-6xl font-extrabold text-white leading-none">d</span>
+                  <span class="text-5xl leading-none">🌶️</span>
+                </div>
+                <h3 class="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight pt-2">
+                  Suelta el chisme sin palta.<br>
+                  <span class="text-[#8d8f98]">Nadie sabe quién eres, pero todos votan si es verdad.</span>
+                </h3>
+              </div>
+
+              <p class="text-sm text-mute leading-relaxed">
+                Inspirado en la velocidad de los hilos de <b>X</b> y el anonimato efímero de los tablones clásicos. Sin crear cuentas, sin correos y sin contraseñas. Elige un disfraz temporal, clasifica qué tan picante está tu historia y deja que el barrio decida si es real o puro humo.
+              </p>
+
+              <!-- 3 Garantías Técnicas -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div class="p-3.5 rounded-2xl bg-coal border border-line">
+                  <p class="text-xs font-bold text-white">🎭 Cero Registro</p>
+                  <p class="text-[11px] text-mute mt-1">No pedimos correo, celular ni vinculamos redes sociales.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-coal border border-line">
+                  <p class="text-xs font-bold text-white">🛡️ Filtro Anti-Doxx</p>
+                  <p class="text-[11px] text-mute mt-1">Bloqueo automático de DNIs, teléfonos y nombres completos.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-coal border border-line">
+                  <p class="text-xs font-bold text-white">⚖️ Termómetro Social</p>
+                  <p class="text-[11px] text-mute mt-1">Cada hilo tiene encuesta de veracidad: ¿Real o Mentira?</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Tarjeta de Pacto y Entrada -->
+            <div class="lg:col-span-5">
+              <div class="bg-coal border border-line rounded-3xl p-6 space-y-5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-line pb-4">
+                  <div>
+                    <span class="text-[10px] font-mono uppercase text-chili font-bold">Paso Único de Ingreso</span>
+                    <h4 class="font-display text-xl font-extrabold text-white">Código del Barrio</h4>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-mono">Conexión Cifrada</span>
+                </div>
+
+                <ul class="space-y-3 text-xs text-soft">
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>Se cuenta el milagro, no el santo:</b> usa apodos o cargos genéricos ("el profe del turno noche", "la de tesorería").</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>Cero datos privados:</b> nuestro motor Regex censura en tiempo real números de DNI, celulares y direcciones.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>Disfraz efímero:</b> tu alias dura solo mientras mantengas activa tu sesión o hasta que decidas quemarlo.</span>
+                  </li>
+                </ul>
+
+                <div class="p-3 rounded-xl bg-ink border border-line flex items-center gap-3">
+                  <input type="checkbox" checked readOnly class="w-4 h-4 accent-[#e8202f] rounded">
+                  <span class="text-xs text-mute">Acepto las reglas: vengo a soltar chisme y reírme, no a exponer datos privados.</span>
+                </div>
+
+                <button onclick="selectModule('m2')" class="w-full py-3.5 rounded-full bg-chili hover:bg-chiliDark text-white font-bold text-sm transition shadow-lg shadow-chili/25">
+                  Entrar y Elegir mi Disfraz Anónimo →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 02: GENERADOR DE IDENTIDAD EFÍMERA ("EL VESTIDOR")
+         =================================================================== -->
+    <section id="sec-m2" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 02 · Autenticación Anónima por Token Efímero</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">El Vestidor — Generador de Disfraces y Llave de Sesión</h2>
+          <p class="text-xs text-mute">Reemplaza el login tradicional por un sistema de alias rotativos con hash criptográfico temporal en `localStorage`.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/disfraz</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/disfraz · Sesión Efímera</div>
+          <span class="text-[11px] font-mono text-mute">Zero-Login Module</span>
+        </div>
+
+        <div class="p-8 md:p-12 bg-ink">
+          <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            
+            <!-- Selector de Personajes Anónimos -->
+            <div class="md:col-span-7 space-y-4">
+              <div>
+                <span class="text-xs font-mono text-chili font-bold uppercase">Identidad Temporal</span>
+                <h3 class="font-display text-2xl font-extrabold text-white">Elige tu disfraz para entrar al muro</h3>
+                <p class="text-xs text-mute mt-1">Puedes cambiarlo o girar la ruleta cuando quieras. Nadie puede rastrear tus hilos anteriores al rotar de disfraz.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl bg-slate border-2 border-chili flex items-center justify-between cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">🕶️</span>
+                    <div>
+                      <p class="text-sm font-bold text-white">Vecino del 3B</p>
+                      <p class="text-[11px] text-chili font-semibold">Disfraz seleccionado</p>
+                    </div>
+                  </div>
+                  <span class="w-2.5 h-2.5 rounded-full bg-chili"></span>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-coal border border-line hover:border-mute flex items-center gap-3 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">📋</span>
+                  <div>
+                    <p class="text-sm font-bold text-white">La de contabilidad</p>
+                    <p class="text-[11px] text-mute">Sabe quién debe viáticos</p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-coal border border-line hover:border-mute flex items-center gap-3 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">☕</span>
+                  <div>
+                    <p class="text-sm font-bold text-white">Señora del cafetín</p>
+                    <p class="text-[11px] text-mute">Escucha todo en el recreo</p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-coal border border-line hover:border-mute flex items-center gap-3 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">🎧</span>
+                  <div>
+                    <p class="text-sm font-bold text-white">El del último asiento</p>
+                    <p class="text-[11px] text-mute">Siempre tiene capturas</p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-coal border border-line hover:border-mute flex items-center gap-3 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">🛵</span>
+                  <div>
+                    <p class="text-sm font-bold text-white">Primo lejano</p>
+                    <p class="text-[11px] text-mute">Se enteró en el almuerzo</p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-coal border border-line hover:border-mute flex items-center gap-3 cursor-pointer">
+                  <span class="w-10 h-10 rounded-full bg-ink border border-line flex items-center justify-center text-lg">🎲</span>
+                  <div>
+                    <p class="text-sm font-bold text-white">Ruleta Aleatoria</p>
+                    <p class="text-[11px] text-mute">Generar apodo al azar</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarjeta Resumen de Token Anónimo -->
+            <div class="md:col-span-5 bg-coal border border-line rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono text-mute uppercase">Credencial Efímera</span>
+                <span class="text-[11px] font-mono text-emerald-400">● Sin IP Guardada</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-ink border border-line text-center space-y-2">
+                <div class="w-14 h-14 rounded-full bg-slate border border-line mx-auto flex items-center justify-center text-2xl">🕶️</div>
+                <h4 class="font-display text-xl font-extrabold text-white">Vecino del 3B</h4>
+                <p class="text-[11px] font-mono text-mute">Token: #WBDS-89F2-A41C</p>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between py-1.5 border-b border-line/60">
+                  <span class="text-mute">Duración de la sesión:</span>
+                  <span class="text-white font-semibold">24 horas (Renovable)</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-line/60">
+                  <span class="text-mute">Almacenamiento:</span>
+                  <span class="text-white font-semibold">Solo LocalStorage cifrado</span>
+                </div>
+                <div class="flex justify-between py-1.5">
+                  <span class="text-mute">Huella personal:</span>
+                  <span class="text-emerald-400 font-bold">0% (Anónimo Total)</span>
+                </div>
+              </div>
+
+              <button onclick="selectModule('m3')" class="w-full py-3 rounded-full bg-chili hover:bg-chiliDark text-white text-xs font-bold transition">
+                Confirmar Disfraz e Ir al Muro Principal →
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 03: MURO PRINCIPAL DE HILOS (HOME FEED 3 COLUMNAS)
+         =================================================================== -->
+    <section id="sec-m3" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 03 · Interfaz Central de la Aplicación</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Muro Principal de Chismes e Hilos (Layout 3 Columnas estilo X)</h2>
+          <p class="text-xs text-mute">Navegación lateral, pestañas por categoría, caja rápida de publicación, hilos conectados con encuesta "¿Te lo crees?" y tendencias.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/inicio</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/inicio</div>
+          <span class="text-[11px] font-mono text-mute">3-Column Responsive Feed</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 bg-ink min-h-[680px]">
+          
+          <!-- Columna Izquierda: Navegación -->
+          <div class="lg:col-span-3 border-r border-line p-5 flex flex-col justify-between">
+            <div class="space-y-5">
+              <div>
+                <div class="flex items-end gap-[1px]">
+                  <span class="font-display text-3xl font-extrabold text-[#8d8f98]">W</span>
+                  <span class="font-display text-3xl font-extrabold b-ink">b</span>
+                  <span class="font-display text-3xl font-extrabold text-white">d</span>
+                  <span class="text-2xl">🌶️</span>
+                </div>
+                <p class="text-[11px] text-mute mt-1">Chismes, floro y una que otra <b class="text-white">huevada</b> 🌶️</p>
+              </div>
+
+              <nav class="space-y-1 text-sm">
+                <div class="px-3.5 py-2.5 rounded-full bg-slate text-white font-bold flex items-center gap-3">
+                  <span>🏠</span> <span>Inicio</span>
+                </div>
+                <div onclick="selectModule('m6')" class="px-3.5 py-2.5 rounded-full text-soft hover:bg-coal cursor-pointer flex items-center gap-3">
+                  <span>🔥</span> <span>Lo más picante</span>
+                </div>
+                <div onclick="selectModule('m7')" class="px-3.5 py-2.5 rounded-full text-soft hover:bg-coal cursor-pointer flex items-center gap-3">
+                  <span>🔍</span> <span>Explorar canales</span>
+                </div>
+                <div onclick="selectModule('m8')" class="px-3.5 py-2.5 rounded-full text-soft hover:bg-coal cursor-pointer flex items-center gap-3">
+                  <span>🔖</span> <span>Mi Baúl / Guardados</span>
+                </div>
+                <div onclick="selectModule('m9')" class="px-3.5 py-2.5 rounded-full text-soft hover:bg-coal cursor-pointer flex items-center gap-3">
+                  <span>⚖️</span> <span>Tribunal Anti-Doxx</span>
+                </div>
+              </nav>
+
+              <button onclick="selectModule('m4')" class="w-full py-3 rounded-full bg-chili hover:bg-chiliDark text-white font-bold text-sm transition shadow-lg shadow-chili/20">
+                Soltar chisme
+              </button>
+            </div>
+
+            <!-- Disfraz activo abajo -->
+            <div onclick="selectModule('m2')" class="p-3 rounded-2xl bg-coal border border-line flex items-center justify-between cursor-pointer hover:border-mute">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-full bg-slate flex items-center justify-center">🕶️</span>
+                <div>
+                  <p class="text-xs font-bold text-white">Vecino del 3B</p>
+                  <p class="text-[10px] text-mute">Toca para cambiar disfraz</p>
+                </div>
+              </div>
+              <span class="text-xs text-mute">↻</span>
+            </div>
+          </div>
+
+          <!-- Columna Central: Feed de Hilos -->
+          <div class="lg:col-span-6 border-r border-line">
+            <!-- Tabs de Categorías -->
+            <div class="grid grid-cols-6 text-center text-xs font-semibold border-b border-line bg-ink/90">
+              <div class="py-3.5 text-white font-bold border-b-2 border-chili">Para ti</div>
+              <div class="py-3.5 text-mute">Huevadas</div>
+              <div class="py-3.5 text-mute">Chamba</div>
+              <div class="py-3.5 text-mute">La U</div>
+              <div class="py-3.5 text-mute">Farándula</div>
+              <div class="py-3.5 text-mute">Amores</div>
+            </div>
+
+            <!-- Caja Rápida de Publicación -->
+            <div class="p-4 border-b border-line flex gap-3 bg-coal/30">
+              <div class="w-10 h-10 rounded-full bg-slate border border-line flex items-center justify-center shrink-0">🕶️</div>
+              <div class="flex-1 space-y-3">
+                <p class="text-sm text-mute py-1">¿Quién la cagó esta semana? Suéltalo sin nombres completos...</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line/70">
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <span class="px-2.5 py-1 rounded-full bg-coal border border-line text-soft">🌶️ Tibio</span>
+                    <span class="px-2.5 py-1 rounded-full bg-chili/20 border border-chili text-white font-bold">🌶️🌶️ Picante</span>
+                    <span class="px-2.5 py-1 rounded-full bg-coal border border-line text-soft">🌶️🌶️🌶️ Bomba</span>
+                  </div>
+                  <button onclick="selectModule('m4')" class="px-4 py-1.5 rounded-full bg-chili text-white text-xs font-bold">Publicar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hilo 1 con espina conectora -->
+            <article class="p-4 border-b border-line hover:bg-coal/30 transition">
+              <div class="flex gap-3 thread-spine">
+                <div class="w-10 h-10 rounded-full bg-slate border border-line flex items-center justify-center shrink-0 z-10">📋</div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-white">La de contabilidad</span>
+                    <span class="text-xs text-mute">· hace 12 min · aún caliente</span>
+                    <span class="px-2 py-0.5 rounded-full bg-chili text-white text-[10px] font-bold">🌶️🌶️🌶️ Bomba</span>
+                    <span class="px-2 py-0.5 rounded-full bg-coal border border-line text-[10px] text-soft">Chamba</span>
+                  </div>
+                  <p class="text-sm text-soft mt-2 leading-relaxed">
+                    El jefe que mandó correo diciendo que "no hay presupuesto para movilidad" acaba de pasar como gasto de representación una cena de S/ 1,450 en San Isidro un sábado a las 11pm. Tengo el voucher en mi escritorio.
+                  </p>
+
+                  <!-- Encuesta de Credibilidad -->
+                  <div class="mt-3 p-3 rounded-2xl bg-coal border border-line">
+                    <div class="flex justify-between text-xs mb-2">
+                      <span class="font-bold text-white">¿Te lo crees?</span>
+                      <span class="text-mute">342 votos · 88% cree que es real</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                      <div class="py-2 px-3 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-center">
+                        Sí, es real 😳 (88%)
+                      </div>
+                      <div class="py-2 px-3 rounded-full bg-ink border border-line text-mute font-semibold text-center">
+                        Mentira / Humo 🤡 (12%)
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-6 mt-3 text-xs text-mute">
+                    <span onclick="selectModule('m5')" class="cursor-pointer hover:text-white">💬 18 respuestas</span>
+                    <span>🔁 Pasar</span>
+                    <span class="text-chili font-bold">🌶️ 419 ajíes</span>
+                    <span>🔖 Guardar</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Respuesta conectada -->
+              <div class="flex gap-3 mt-4 pt-1">
+                <div class="w-10 flex justify-center shrink-0">
+                  <div class="w-7 h-7 rounded-full bg-coal border border-line flex items-center justify-center text-xs z-10">☕</div>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-white">Señora del cafetín</span>
+                    <span class="text-[11px] text-mute">· hace 4 min</span>
+                  </div>
+                  <p class="text-xs text-soft mt-1">Confirmo, encima hoy pidió café fiado porque dijo que no tenía sencillo.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Hilo 2 -->
+            <article class="p-4 hover:bg-coal/30 transition">
+              <div class="flex gap-3">
+                <div class="w-10 h-10 rounded-full bg-slate border border-line flex items-center justify-center shrink-0">🕶️</div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-white">Vecino del 3B</span>
+                    <span class="text-xs text-mute">· hace 25 min</span>
+                    <span class="px-2 py-0.5 rounded-full bg-coal border border-line text-soft text-[10px]">🌶️ Tibio · Huevadas</span>
+                  </div>
+                  <p class="text-sm text-soft mt-1.5">
+                    Debate serio de madrugada: si el pan con chicharrón lleva camote frito, ¿técnicamente cuenta como porción de verduras o me estoy engañando solo?
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Columna Derecha: Tendencias y Chisme del Día -->
+          <div class="lg:col-span-3 p-5 space-y-4">
+            <div class="px-4 py-2.5 rounded-full bg-coal border border-line text-xs text-mute flex items-center gap-2">
+              <span>🔍</span> <span>Buscar chismes o #hashtags...</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-3">
+              <h4 class="font-display text-base font-extrabold text-white">Lo que se comenta</h4>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <p class="text-[10px] text-mute">Chamba · Tendencia</p>
+                  <p class="font-bold text-white">#VoucherDeSanIsidro</p>
+                  <p class="text-[11px] text-mute">1.2 mil chismes</p>
+                </div>
+                <div class="border-t border-line/60 pt-2">
+                  <p class="text-[10px] text-mute">La U · Tendencia</p>
+                  <p class="font-bold text-white">#TesisConChatGPT</p>
+                  <p class="text-[11px] text-mute">840 chismes</p>
+                </div>
+                <div class="border-t border-line/60 pt-2">
+                  <p class="text-[10px] text-mute">Amores · Tendencia</p>
+                  <p class="font-bold text-white">#VolvióConElExEnFeriado</p>
+                  <p class="text-[11px] text-mute">519 chismes</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-display text-sm font-extrabold text-white">El chisme del día 🏆</h4>
+                <span class="text-xs font-mono text-chili font-bold">🌶️ 2.4k</span>
+              </div>
+              <p class="text-xs text-soft leading-relaxed">
+                “El profe que siempre llega 40 minutos tarde fue visto en el karaoke un martes a las 2am cantando Marc Anthony a todo pulmón.”
+              </p>
+              <p class="text-[11px] text-emerald-400 font-semibold">84% del barrio se lo cree</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 04: PUBLICADOR AVANZADO & ESCUDO ANTI-DOXXING EN VIVO
+         =================================================================== -->
+    <section id="sec-m4" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 04 · Creación Segura y Censura Preventiva</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Publicador con Escudo Anti-Doxxing (Regex + Pixelado de Capturas)</h2>
+          <p class="text-xs text-mute">Diferenciador técnico clave para aprobación del proyecto: detecta y bloquea DNIs, celulares y nombres reales antes de que salgan al aire.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: Modal /Nuevo-Chisme</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/publicar · Escudo Anti-Doxx Activo</div>
+          <span class="text-[11px] font-mono text-emerald-400">Filtro Preventivo v2.4</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Editor Principal con Censura en Tiempo Real -->
+          <div class="lg:col-span-7 bg-coal border border-line rounded-3xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-full bg-slate border border-line flex items-center justify-center">🕶️</span>
+                <div>
+                  <p class="text-xs font-bold text-white">Publicando como: Vecino del 3B</p>
+                  <p class="text-[10px] text-emerald-400">● Escáner de datos personales activado en vivo</p>
+                </div>
+              </div>
+              <span class="text-xs font-mono text-mute">218 / 400 car.</span>
+            </div>
+
+            <!-- Simulación del texto con reemplazo automático -->
+            <div class="p-4 rounded-2xl bg-ink border border-line space-y-3">
+              <p class="text-sm text-white leading-relaxed">
+                Ojo con el coordinador del turno tarde que anda pidiendo yape al número <span class="redacted-tag">[CELULAR BLOQUEADO: 987***321]</span> y poniendo el DNI <span class="redacted-tag">[DNI BLOQUEADO: 748***12]</span> para separar cupos de laboratorio. ¡Que no los agarren de punto!
+              </p>
+              <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-300">
+                <span>⚠️</span>
+                <span><b>Escudo Anti-Doxx:</b> Detectamos 1 número de celular y 1 DNI. Fueron enmascarados automáticamente para proteger la publicación.</span>
+              </div>
+            </div>
+
+            <!-- Configuración de Picante, Canal y Duración -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="text-[10px] font-mono text-mute uppercase mb-1.5">Nivel de Picante</p>
+                <p class="font-bold text-chili">🌶️🌶️🌶️ Bomba (100°C)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="text-[10px] font-mono text-mute uppercase mb-1.5">Canal Temático</p>
+                <p class="font-bold text-white">🎓 La U (Universidad)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="text-[10px] font-mono text-mute uppercase mb-1.5">Tiempo de Vida</p>
+                <p class="font-bold text-emerald-400">⏳ Se borra en 48 horas</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <div class="flex items-center gap-2 text-xs text-soft">
+                <span class="px-3 py-1.5 rounded-full bg-ink border border-line">🖼️ Adjuntar captura censurada</span>
+                <span class="px-3 py-1.5 rounded-full bg-ink border border-line">📊 Activar "¿Te lo crees?"</span>
+              </div>
+              <button class="px-6 py-2.5 rounded-full bg-chili text-white text-xs font-bold shadow-lg shadow-chili/25">
+                Publicar Chisme Seguro
+              </button>
+            </div>
+          </div>
+
+          <!-- Herramienta Lateral: Modo Ampay Seguro (Difuminador de Capturas) -->
+          <div class="lg:col-span-5 bg-coal border border-line rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono text-chili font-bold uppercase">Sub-Módulo de Imagen</span>
+                <h4 class="font-display text-lg font-extrabold text-white">Pixelador "Modo Ampay Seguro"</h4>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-ink border border-line text-[10px] font-mono text-emerald-400">OCR Auto-Blur</span>
+            </div>
+            <p class="text-xs text-mute">
+              Si el usuario sube una captura de WhatsApp o correo, el sistema difumina automáticamente la foto de perfil y el número superior.
+            </p>
+
+            <!-- Mockup de Captura Censurada -->
+            <div class="p-4 rounded-2xl bg-ink border border-line space-y-3">
+              <div class="flex items-center justify-between border-b border-line pb-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-emerald-600/40 blur-[3px]"></div>
+                  <div>
+                    <p class="text-xs font-bold text-white blur-[4px] select-none">+51 987 654 321</p>
+                    <p class="text-[10px] text-emerald-400">Cabecera difuminada automáticamente</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono bg-chili/20 text-chili px-2 py-0.5 rounded">PROTEGIDO</span>
+              </div>
+              <div class="bg-slate/80 p-3 rounded-xl text-xs text-soft">
+                "Chicos no digan nada pero el presupuesto del evento se fue en el almuerzo de coordinación..."
+              </div>
+            </div>
+
+            <div class="text-[11px] text-mute space-y-1">
+              <p>✓ Elimina metadatos EXIF y ubicación GPS de la foto.</p>
+              <p>✓ Oculta nombres y teléfonos en cabeceras de chat.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 05: VISTA DETALLE DE HILO & ÁRBOL DE RESPUESTAS
+         =================================================================== -->
+    <section id="sec-m5" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 05 · Lectura Profunda y Debate Anidado</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Vista Detalle de Hilo, Consenso de Veracidad y Ramas de Respuesta</h2>
+          <p class="text-xs text-mute">Permite seguir la conversación completa con conectores visuales, estadísticas del veredicto comunitario y citas directas.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/hilo/8492</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/hilo/8492</div>
+          <span class="text-[11px] font-mono text-mute">Thread Tree View</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink max-w-4xl mx-auto space-y-6">
+          <!-- Post Padre Expandido -->
+          <div class="p-6 rounded-3xl bg-coal border border-line space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-slate border border-line flex items-center justify-center text-lg">🎧</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-white">El del último asiento</h3>
+                    <span class="px-2 py-0.5 rounded-full bg-chili text-white text-[10px] font-bold">🌶️🌶️🌶️ Bomba</span>
+                    <span class="px-2 py-0.5 rounded-full bg-ink border border-line text-[10px] text-soft">La U</span>
+                  </div>
+                  <p class="text-[11px] text-mute">Publicado hoy a las 14:22 · ID de Hilo #8492</p>
+                </div>
+              </div>
+              <button onclick="selectModule('m9')" class="px-3 py-1 rounded-full bg-ink border border-line text-xs text-mute hover:text-chili">
+                🚩 Reportar hilo
+              </button>
+            </div>
+
+            <p class="text-base text-white leading-relaxed">
+              Un grupo de 9no ciclo entregó exactamente el mismo informe final que otro grupo del semestre pasado, pero se olvidaron de borrar el pie de página que decía "Versión revisada 2024". El jurado recién se dio cuenta en plena exposición con proyector prendido.
+            </p>
+
+            <!-- Barra de Veredicto Comunitario -->
+            <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-white">Veredicto del Barrio (512 votos)</span>
+                <span class="text-emerald-400 font-bold">86% Sí, es real 😳 · 14% Puro floro 🤡</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate overflow-hidden flex">
+                <div class="bg-emerald-500 h-full" style="width: 86%"></div>
+                <div class="bg-chili h-full" style="width: 14%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Árbol de Respuestas Anidadas -->
+          <div class="space-y-3 pl-4 border-l-2 border-line">
+            <div class="p-4 rounded-2xl bg-coal border border-line">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-white">🕶️ Vecino del 3B</span>
+                <span class="text-mute">· hace 9 min</span>
+                <span class="text-emerald-400 font-mono text-[10px]">[Testigo Presencial]</span>
+              </div>
+              <p class="text-xs text-soft mt-1.5">Estuve en el aula 304 cuando pasó. El silencio duró como 20 segundos hasta que alguien tosió.</p>
+            </div>
+
+            <div class="ml-8 p-4 rounded-2xl bg-coal/70 border border-line">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-white">☕ Señora del cafetín</span>
+                <span class="text-mute">· responde a @Vecino del 3B · hace 5 min</span>
+              </div>
+              <p class="text-xs text-soft mt-1.5">Con razón salieron pálidos a comprar agua mineral a las 3 de la tarde.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 06: "EL TERMÓMETRO" — RANKING & ANALÍTICA DE TENDENCIAS
+         =================================================================== -->
+    <section id="sec-m6" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 06 · Ranking Algorítmico y Estadísticas</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">El Termómetro — Escala Scoville y Top Chismes de la Semana</h2>
+          <p class="text-xs text-mute">Clasifica los hilos en vivo según la velocidad de ajíes, comentarios y porcentaje de veracidad.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/picante</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/picante</div>
+          <span class="text-[11px] font-mono text-chili">Scoville Ranking Engine</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Podio de los 3 Chismes Más Calientes -->
+          <div class="lg:col-span-8 space-y-4">
+            <h3 class="font-display text-xl font-extrabold text-white">🔥 Top Ranking de Temperatura en Vivo</h3>
+
+            <div class="p-5 rounded-2xl bg-coal border-l-4 border-l-chili border border-line flex items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-chili">#01 · 100°C BOMBA NUCLEAR</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-ink border border-line text-soft">Chamba</span>
+                </div>
+                <p class="text-sm font-bold text-white">“Cena de S/ 1,450 pasada como movilidad de oficina un sábado por la noche”</p>
+                <p class="text-xs text-mute">419 ajíes · 88% credibilidad · 18 respuestas en 15 min</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-display text-2xl font-extrabold text-chili">100°C</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-coal border-l-4 border-l-amber-500 border border-line flex items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-amber-400">#02 · 85°C PICANTE BRAVO</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-ink border border-line text-soft">La U</span>
+                </div>
+                <p class="text-sm font-bold text-white">“Informe reciclado de 2024 proyectado frente al jurado en plena sustentación”</p>
+                <p class="text-xs text-mute">310 ajíes · 86% credibilidad · 29 respuestas</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-display text-2xl font-extrabold text-amber-400">85°C</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-coal border-l-4 border-l-emerald-500 border border-line flex items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-emerald-400">#03 · 62°C TIBIO SABROSO</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-ink border border-line text-soft">Huevadas</span>
+                </div>
+                <p class="text-sm font-bold text-white">“Debate nacional: ¿El camote del pan con chicharrón cuenta como ensalada?”</p>
+                <p class="text-xs text-mute">195 ajíes · 51% credibilidad · 44 respuestas</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-display text-2xl font-extrabold text-emerald-400">62°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Distribución de Calor por Categoría -->
+          <div class="lg:col-span-4 bg-coal border border-line rounded-3xl p-5 space-y-4">
+            <h4 class="font-display text-base font-extrabold text-white">Actividad por Canal Hoy</h4>
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>🎓 La U</span><span class="font-bold text-chili">38%</span></div>
+                <div class="w-full h-2 rounded-full bg-ink"><div class="h-full rounded-full bg-chili" style="width:38%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>💼 Chamba</span><span class="font-bold text-amber-400">29%</span></div>
+                <div class="w-full h-2 rounded-full bg-ink"><div class="h-full rounded-full bg-amber-400" style="width:29%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>🌶️ Huevadas</span><span class="font-bold text-white">19%</span></div>
+                <div class="w-full h-2 rounded-full bg-ink"><div class="h-full rounded-full bg-white" style="width:19%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>💔 Amores & Farándula</span><span class="font-bold text-mute">14%</span></div>
+                <div class="w-full h-2 rounded-full bg-ink"><div class="h-full rounded-full bg-mute" style="width:14%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 07: EXPLORADOR DE CANALES, CATEGORÍAS Y BÚSQUEDA AVANZADA
+         =================================================================== -->
+    <section id="sec-m7" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 07 · Directorio Temático y Buscador</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Explorador de Canales, Hashtags y Búsqueda con Filtros</h2>
+          <p class="text-xs text-mute">Permite filtrar chismes por palabra clave, nivel de picante, rango de fecha y porcentaje de credibilidad.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/explorar</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/explorar</div>
+          <span class="text-[11px] font-mono text-mute">Search & Channels</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink space-y-6">
+          <!-- Barra de búsqueda y filtros -->
+          <div class="p-4 rounded-2xl bg-coal border border-line flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-[240px]">
+              <span>🔍</span>
+              <span class="text-sm text-white">Buscar: <b>"cafetín"</b>, <b>"#LaU"</b>, <b>"prácticas"</b>...</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-full bg-chili text-white font-bold">Todos los canales</span>
+              <span class="px-3 py-1.5 rounded-full bg-ink border border-line text-soft">Solo >80% Creíbles</span>
+              <span class="px-3 py-1.5 rounded-full bg-ink border border-line text-soft">🌶️🌶️🌶️ Solo Bombas</span>
+            </div>
+          </div>
+
+          <!-- Grid de los 5 Canales Oficiales -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <span class="text-2xl">😂</span>
+              <h4 class="font-display text-base font-extrabold text-white">Huevadas</h4>
+              <p class="text-xs text-mute">Debates absurdos, ocurrencias de madrugada y humor de pasillo.</p>
+              <p class="text-[11px] font-mono text-chili">1,420 hilos activos</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <span class="text-2xl">💼</span>
+              <h4 class="font-display text-base font-extrabold text-white">Chamba</h4>
+              <p class="text-xs text-mute">Secretos de oficina, jefes intensos y sueldos sin filtro.</p>
+              <p class="text-[11px] font-mono text-chili">980 hilos activos</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <span class="text-2xl">🎓</span>
+              <h4 class="font-display text-base font-extrabold text-white">La U</h4>
+              <p class="text-xs text-mute">Exámenes, grupos fantasma, laboratorios y anécdotas de facultad.</p>
+              <p class="text-[11px] font-mono text-chili">2,150 hilos activos</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <span class="text-2xl">🎬</span>
+              <h4 class="font-display text-base font-extrabold text-white">Farándula</h4>
+              <p class="text-xs text-mute">Streamers, podcasts, conciertos y ampays de la escena local.</p>
+              <p class="text-[11px] font-mono text-chili">640 hilos activos</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line space-y-2">
+              <span class="text-2xl">💔</span>
+              <h4 class="font-display text-base font-extrabold text-white">Amores</h4>
+              <p class="text-xs text-mute">Cachudos, regresos prohibidos y confesiones sentimentales.</p>
+              <p class="text-[11px] font-mono text-chili">1,110 hilos activos</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 08: "MI BAÚL" — SESIÓN ANÓNIMA, GUARDADOS Y BOTÓN DE PÁNICO
+         =================================================================== -->
+    <section id="sec-m8" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 08 · Gestión de Sesión Local y Privacidad del Usuario</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Mi Baúl — Mis Hilos de Sesión, Guardados y Botón "Quemar Disfraz"</h2>
+          <p class="text-xs text-mute">Panel donde el usuario administra sus chismes guardados y puede destruir su sesión temporal con un solo clic.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/baul</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/baul</div>
+          <span class="text-[11px] font-mono text-mute">Local Session Vault</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-coal border border-line rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-slate border border-line flex items-center justify-center text-2xl">🕶️</div>
+                <div>
+                  <h4 class="font-display text-lg font-extrabold text-white">Vecino del 3B</h4>
+                  <p class="text-xs text-emerald-400">Sesión efímera activa · #WBDS-89F2</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="font-display text-lg font-extrabold text-white">3</p>
+                <p class="text-[10px] text-mute">Hilos hoy</p>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="font-display text-lg font-extrabold text-chili">148</p>
+                <p class="text-[10px] text-mute">Ajíes recibidos</p>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line">
+                <p class="font-display text-lg font-extrabold text-emerald-400">7</p>
+                <p class="text-[10px] text-mute">Guardados</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-chili/10 border border-chili/30 space-y-2">
+              <p class="text-xs font-bold text-white">🔥 Botón de Pánico: Quemar Disfraz</p>
+              <p class="text-[11px] text-mute">Borra inmediatamente tu token local, limpia tus guardados en este navegador y te asigna una identidad nueva desde cero.</p>
+              <button class="w-full py-2.5 rounded-full bg-chili text-white text-xs font-bold">
+                Destruir Sesión y Rotar Identidad Ahora
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-coal border border-line rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+              <h4 class="font-display text-base font-extrabold text-white">🔖 Chismes Guardados en este Navegador</h4>
+              <span class="text-xs text-mute">Solo visibles para ti</span>
+            </div>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-ink border border-line flex justify-between items-center gap-4">
+                <div>
+                  <span class="text-[10px] font-mono text-chili font-bold">🌶️🌶️🌶️ Bomba · Chamba</span>
+                  <p class="text-xs font-bold text-white mt-0.5">“Cena de S/ 1,450 pasada como movilidad de oficina...”</p>
+                </div>
+                <span class="text-xs text-mute shrink-0">Ver hilo →</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-ink border border-line flex justify-between items-center gap-4">
+                <div>
+                  <span class="text-[10px] font-mono text-amber-400 font-bold">🌶️🌶️ Picante · La U</span>
+                  <p class="text-xs font-bold text-white mt-0.5">“Informe reciclado de 2024 proyectado en plena sustentación...”</p>
+                </div>
+                <span class="text-xs text-mute shrink-0">Ver hilo →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 09: CENTRO DE DENUNCIAS & TRIBUNAL COMUNITARIO ANTI-DOXXING
+         =================================================================== -->
+    <section id="sec-m9" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 09 · Moderación Participativa y Ética del Proyecto</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Centro de Denuncias & Tribunal Comunitario Anti-Doxxing</h2>
+          <p class="text-xs text-mute">Cuando un hilo recibe 3 reportes ciudadanos, pasa a cuarentena preventiva y el jurado anónimo vota si ocultarlo.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: wbds.pe/tribunal</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://wbds.pe/tribunal</div>
+          <span class="text-[11px] font-mono text-amber-400">Community Jury System</span>
+        </div>
+
+        <div class="p-6 md:p-10 bg-ink grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Formulario de Reporte -->
+          <div class="lg:col-span-5 bg-coal border border-line rounded-3xl p-6 space-y-4">
+            <span class="text-[10px] font-mono text-chili uppercase font-bold">Paso 1 · Reporte Ciudadano</span>
+            <h4 class="font-display text-lg font-extrabold text-white">¿Este hilo cruzó la raya?</h4>
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-chili/15 border border-chili text-white font-bold flex justify-between">
+                <span>🚨 Contiene datos personales / Doxxing</span>
+                <span>✓</span>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line text-soft">
+                <span>📵 Difunde teléfonos, direcciones o fotos privadas</span>
+              </div>
+              <div class="p-3 rounded-xl bg-ink border border-line text-soft">
+                <span>🛑 Acoso directo o difamación contra un menor</span>
+              </div>
+            </div>
+            <button class="w-full py-2.5 rounded-full bg-chili text-white text-xs font-bold">
+              Enviar a Cuarentena Inmediata
+            </button>
+          </div>
+
+          <!-- Caso en Evaluación por el Tribunal -->
+          <div class="lg:col-span-7 bg-coal border border-line rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono text-amber-400 uppercase font-bold">Paso 2 · Revisión Comunitaria</span>
+                <h4 class="font-display text-lg font-extrabold text-white">Caso #409 en Cuarentena Preventiva</h4>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-mono">Oculto del muro público</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-ink border border-line space-y-2">
+              <p class="text-xs text-mute">Texto reportado (con filtro preventivo aplicado):</p>
+              <p class="text-sm text-soft">
+                “El que chocó la reja del estacionamiento fue el del auto placa <span class="redacted-tag">[PLACA CENSURADA]</span> que vive frente al parque...”
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button class="py-2.5 rounded-full bg-chili text-white text-xs font-bold">
+                🗑️ Eliminar Definitivamente (4 votos)
+              </button>
+              <button class="py-2.5 rounded-full bg-ink border border-line text-soft text-xs font-bold">
+                ✏️ Mantener con Placa Censurada (1 voto)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MÓDULO 10: PANEL DE ADMINISTRACIÓN Y MODERACIÓN (BACKOFFICE ADMIN)
+         =================================================================== -->
+    <section id="sec-m10" class="mod-section space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-3">
+        <div>
+          <span class="text-xs font-mono text-chili font-bold uppercase tracking-wider">Módulo 10 · Backoffice de Administración y Control Legal</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Panel Administrativo: KPIs, Reglas Regex Anti-Doxxing y Cola de Moderación</h2>
+          <p class="text-xs text-mute">Módulo indispensable para la aprobación académica/técnica: demuestra cómo los administradores controlan la plataforma en tiempo real.</p>
+        </div>
+        <span class="text-xs font-mono text-soft bg-coal border border-line px-3 py-1 rounded-full">Ruta: admin.wbds.pe/dashboard</span>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot bg-[#ff5f56]"></span><span class="dot bg-[#ffbd2e]"></span><span class="dot bg-[#27c93f]"></span></div>
+          <div class="url-box">🔒 https://admin.wbds.pe/dashboard · Rol: SuperAdmin</div>
+          <span class="text-[11px] font-mono text-emerald-400">● Sistema Operativo 99.9%</span>
+        </div>
+
+        <div class="p-6 md:p-8 bg-ink space-y-6">
+          <!-- Fila de 4 KPIs del Sistema -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl bg-coal border border-line">
+              <p class="text-[11px] font-mono text-mute uppercase">Hilos Activos (24h)</p>
+              <div class="flex items-end justify-between mt-1">
+                <span class="font-display text-3xl font-extrabold text-white">1,842</span>
+                <span class="text-xs text-emerald-400 font-bold">+18% hoy</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line">
+              <p class="text-[11px] font-mono text-mute uppercase">DNIs / Celulares Bloqueados</p>
+              <div class="flex items-end justify-between mt-1">
+                <span class="font-display text-3xl font-extrabold text-chili">129</span>
+                <span class="text-xs text-soft font-mono">100% Auto-Regex</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line">
+              <p class="text-[11px] font-mono text-mute uppercase">Reportes Atendidos</p>
+              <div class="flex items-end justify-between mt-1">
+                <span class="font-display text-3xl font-extrabold text-emerald-400">98.4%</span>
+                <span class="text-xs text-mute">Tiempo prom: 2m</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-coal border border-line">
+              <p class="text-[11px] font-mono text-mute uppercase">Usuarios Simultáneos</p>
+              <div class="flex items-end justify-between mt-1">
+                <span class="font-display text-3xl font-extrabold text-amber-400">614</span>
+                <span class="text-xs text-mute">Disfraces activos</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Tabla de Cola de Moderación -->
+            <div class="lg:col-span-7 bg-coal border border-line rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-display text-base font-extrabold text-white">🛡️ Cola de Cuarentena y Moderación</h4>
+                <span class="text-xs font-mono text-chili">2 casos pendientes</span>
+              </div>
+
+              <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-ink border border-line flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-1 max-w-md">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-mono text-[10px]">AUTO-INTERCEPTADO</span>
+                      <span class="text-mute">Canal: La U · Disfraz #89F2</span>
+                    </div>
+                    <p class="text-soft">Intento de publicar número de teléfono de 9 dígitos (`987***321`).</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Aprobar Censurado</button>
+                    <button class="px-3 py-1.5 rounded-lg bg-chili text-white font-bold">Purgar</button>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-ink border border-line flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-1 max-w-md">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-chili/20 text-chili font-mono text-[10px]">3 REPORTES</span>
+                      <span class="text-mute">Canal: Chamba · Disfraz #44A1</span>
+                    </div>
+                    <p class="text-soft">Mención de placa vehicular en estacionamiento privado.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Editar</button>
+                    <button class="px-3 py-1.5 rounded-lg bg-chili text-white font-bold">Purgar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Motor de Reglas Regex Anti-Doxxing -->
+            <div class="lg:col-span-5 bg-coal border border-line rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-display text-base font-extrabold text-white">⚙️ Reglas Regex Activas</h4>
+                <span class="text-[11px] font-mono text-emerald-400">En Producción</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs font-mono">
+                <div class="p-2.5 rounded-xl bg-ink border border-line flex justify-between items-center">
+                  <div>
+                    <p class="text-white font-bold">Bloqueo DNI Peruano (8 dígitos)</p>
+                    <p class="text-[10px] text-mute">/\b[0-9]{8}\b/g → [DNI CENSURADO]</p>
+                  </div>
+                  <span class="text-emerald-400 font-bold">ON</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-ink border border-line flex justify-between items-center">
+                  <div>
+                    <p class="text-white font-bold">Bloqueo Celular Perú (9XXXXXXXX)</p>
+                    <p class="text-[10px] text-mute">/\b9[0-9]{8}\b/g → [CELULAR OCULTO]</p>
+                  </div>
+                  <span class="text-emerald-400 font-bold">ON</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-ink border border-line flex justify-between items-center">
+                  <div>
+                    <p class="text-white font-bold">Bloqueo Correos Institucionales</p>
+                    <p class="text-[10px] text-mute">/[a-z0-9._%+-]+@[a-z0-9.-]+/gi</p>
+                  </div>
+                  <span class="text-emerald-400 font-bold">ON</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       SCRIPT DE CONTROL DE EXPOSICIÓN / NAVEGACIÓN ENTRE MÓDULOS
+       ===================================================================== -->
+  <script>
+    const moduleOrder = ['map', 'all', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'];
+    let currentModule = 'map';
+
+    function selectModule(modId) {
+      currentModule = modId;
+
+      // Actualizar botones superiores
+      document.querySelectorAll('.nav-pill').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('pill-' + modId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Mostrar/ocultar secciones
+      const allSections = document.querySelectorAll('.mod-section');
+      if (modId === 'all') {
+        allSections.forEach(sec => sec.style.display = 'block');
+      } else {
+        allSections.forEach(sec => {
+          sec.style.display = (sec.id === 'sec-' + modId) ? 'block' : 'none';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextSlide() {
+      const idx = moduleOrder.indexOf(currentModule);
+      const nextIdx = (idx + 1) % moduleOrder.length;
+      selectModule(moduleOrder[nextIdx]);
+    }
+
+    function prevSlide() {
+      const idx = moduleOrder.indexOf(currentModule);
+      const prevIdx = (idx - 1 + moduleOrder.length) % moduleOrder.length;
+      selectModule(moduleOrder[prevIdx]);
+    }
+
+    // Soporte de teclado (Flechas izquierda / derecha para exponer)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Por defecto mostramos todas las pantallas o el mapa inicial:
+    // Dejamos 'all' activo al cargar para que tanto en Figma como al abrir la página se vean el Mapa + las 10 interfaces completas!
+    selectModule('all');
+  </script>
+</body>
+</html>

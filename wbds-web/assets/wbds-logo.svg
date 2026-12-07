@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="180" viewBox="0 0 480 180">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="83" y1="48" x2="133" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b4b6bf"/>
+      <stop offset="0.52" stop-color="#8e909a"/>
+      <stop offset="1" stop-color="#696b74"/>
+    </linearGradient>
+    <filter id="filter-1" filterUnits="userSpaceOnUse" x="168.25" y="31.667" width="91" height="123.583" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="2"/></filter>
+    <linearGradient id="linear-gradient-2" x1="183" y1="46" x2="243" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#16161b"/>
+      <stop offset="1" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="263" y1="44" x2="323" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#f4f2ef"/>
+      <stop offset="1" stop-color="#dcd8d2"/>
+    </linearGradient>
+    <filter id="filter-2" filterUnits="userSpaceOnUse" x="320.8" y="46.6" width="10.8" height="95.8" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="0.8"/></filter>
+    <filter id="filter-3" filterUnits="userSpaceOnUse" x="317.658" y="26.643" width="111.351" height="141.357" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4"/></filter>
+    <linearGradient id="linear-gradient-4" x1="342" y1="42" x2="402" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ac252b"/>
+      <stop offset="0.34" stop-color="#7d1119"/>
+      <stop offset="0.72" stop-color="#4c070d"/>
+      <stop offset="1" stop-color="#2a0306"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="341" y1="31" x2="395" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4e7d34"/>
+      <stop offset="0.55" stop-color="#2d5924"/>
+      <stop offset="1" stop-color="#183615"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-6" x1="363" y1="33" x2="388" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#274f1e"/>
+      <stop offset="0.6" stop-color="#4c7c34"/>
+      <stop offset="1" stop-color="#729947"/>
+    </linearGradient>
+  </defs>
+  <title>01 - Logo Wbds Aji Panca</title>
+  <g id="Artboard_Fill" data-name="Artboard Fill">
+    <rect x="0" y="0" width="480" height="180" fill="#0b0b0d"/>
+  </g>
+  <g id="Logo_Wbds" data-name="Logo Wbds">
+    <path id="LetraW" d="M51.11 56.36 C50.37 53.453 51.493 51.857 54.48 51.57 L67.52 50.33 C69.84 50.11 71.28 51.133 71.84 53.4 L85.9 110.57 C86.3 112.19 86.727 112.197 87.18 110.59 L100.91 61.85 C101.637 59.283 103.333 58 106 58 L114 58 C116.667 58 118.363 59.283 119.09 61.85 L132.82 110.59 C133.273 112.197 133.7 112.19 134.1 110.57 L148.16 53.4 C148.72 51.133 150.16 50.11 152.48 50.33 L165.52 51.57 C168.507 51.857 169.63 53.453 168.89 56.36 L148.24 137.16 C147.413 140.387 145.333 142 142 142 L129.5 142 C126.833 142 125.157 140.713 124.47 138.14 L110.65 86.42 C110.217 84.807 109.783 84.807 109.35 86.42 L95.53 138.14 C94.843 140.713 93.167 142 90.5 142 L78 142 C74.667 142 72.587 140.387 71.76 137.16 Z" fill="url(#linear-gradient-1)" stroke="#c4c6cf" stroke-width="0.6" stroke-linejoin="round"/>
+    <g filter="url(#filter-1)">
+      <path id="LetraBGlow" d="M179 50 C179 47.5 181 45.5 184 45 L196 42.5 C198.5 42 200 43.8 200 46.5 L200 80.5 C204.5 74.5 211.5 71.5 220 71.5 C236.5 71.5 248.5 85 248.5 108 C248.5 131 236.5 144.5 219.5 144.5 C210.5 144.5 203.5 140.8 199.5 134.5 L198 139 C197.2 141.2 195.5 142.5 193 142.5 L183 142.5 C180.5 142.5 179 141 179 138.5 Z M200 108 C200 121.5 206 128.5 214.5 128.5 C223.5 128.5 229 121 229 108 C229 95 223.5 87.5 214.5 87.5 C206 87.5 200 94.5 200 108 Z" fill="none" stroke="#8a1c22" stroke-width="5.5" stroke-linejoin="round" opacity="0.26"/>
+    </g>
+    <path id="LetraB" d="M179 50 C179 47.5 181 45.5 184 45 L196 42.5 C198.5 42 200 43.8 200 46.5 L200 80.5 C204.5 74.5 211.5 71.5 220 71.5 C236.5 71.5 248.5 85 248.5 108 C248.5 131 236.5 144.5 219.5 144.5 C210.5 144.5 203.5 140.8 199.5 134.5 L198 139 C197.2 141.2 195.5 142.5 193 142.5 L183 142.5 C180.5 142.5 179 141 179 138.5 Z M200 108 C200 121.5 206 128.5 214.5 128.5 C223.5 128.5 229 121 229 108 C229 95 223.5 87.5 214.5 87.5 C206 87.5 200 94.5 200 108 Z" fill="url(#linear-gradient-2)" stroke="#838590" stroke-width="3.8" stroke-linejoin="round"/>
+    <path id="LetraD" d="M305 46.5 C305 44 306.8 42.5 309.2 42.8 L322 45 C324.5 45.4 326 47.2 326 50 L326 138.5 C326 141 324.5 142.5 322 142.5 L310.5 142.5 C308 142.5 306.5 141 306 138.8 L305 134.5 C301 140.8 294 144.5 285 144.5 C268 144.5 256 131 256 108 C256 85 268 71.5 284.5 71.5 C293 71.5 300 74.5 305 80.5 Z M305 108 C305 94.5 299 87.5 290.5 87.5 C281.5 87.5 276 95 276 108 C276 121 281.5 128.5 290.5 128.5 C299 128.5 305 121.5 305 108 Z" fill="url(#linear-gradient-3)" stroke="#ffffff" stroke-width="0.5" stroke-linejoin="round"/>
+    <g filter="url(#filter-2)">
+      <line id="LetraDBounce" x1="326.2" y1="52" x2="326.2" y2="137" fill="none" stroke="#b83232" stroke-width="2" stroke-linecap="round" stroke-miterlimit="10" opacity="0.32"/>
+    </g>
+  </g>
+  <g id="Aji_Panca_Peruano" data-name="Aji Panca Peruano">
+    <g filter="url(#filter-3)">
+      <path id="PancaGlow" d="M348 42 C372 37 404 46 413 66 C420 85 408 101 388 110 C370 118 358 123 360 132 C362 140 377 142 391 136 C397 133 403 135 403 141 C402 148 390 154 373 154 C346 154 329 140 332 120 C335 101 360 92 377 83 C389 76 390 65 378 59 C366 54 350 56 342 51 C338 48 341 43 348 42 Z" fill="#8a1822" opacity="0.28"/>
+    </g>
+    <path id="PancaCuerpo" d="M347 40 C368 36 402 43 414 63 C424 80 414 99 392 109 C373 118 358 122 359 132 C360 140 374 143 388 138 C395 135 401 135 403 139 C405 145 395 153 376 154 C349 155 330 141 332 121 C334 101 359 92 376 83 C388 76 390 65 379 59 C368 53 351 55 342 50 C337 47 340 41 347 40 Z" fill="url(#linear-gradient-4)" stroke="#c4453d" stroke-width="0.9" stroke-linejoin="round"/>
+    <path id="PancaSurcoPrincipal" d="M358 47 C380 47 405 58 405 78 C405 94 382 101 364 110 C349 118 344 132 355 142 C365 150 383 150 395 144 C381 148 362 144 356 134 C350 124 358 114 374 106 C391 97 411 90 411 74 C411 57 387 44 358 47 Z" fill="#280205" opacity="0.82"/>
+    <path id="PancaSurcoHombro" d="M372 51 C388 55 398 66 395 78 C392 86 381 91 370 96 C380 90 388 82 389 74 C390 64 382 56 372 51 Z" fill="#220204" opacity="0.65"/>
+    <path id="PancaRelieveLuz" d="M368 43 C390 45 408 56 412 72 C414 84 408 94 398 99 C405 90 408 80 405 70 C401 57 386 47 368 43 Z" fill="#d44b42" opacity="0.72"/>
+    <path id="PancaLuzInferior" d="M354 101 C343 109 337 121 340 132 C343 141 352 148 366 150 C354 145 347 138 345 128 C343 119 347 109 354 101 Z" fill="#b83232" opacity="0.65"/>
+    <path id="PancaBrillo" d="M392 55 C401 61 405 69 403 78" fill="none" stroke="#f09d8d" stroke-width="2.2" stroke-linecap="round" stroke-miterlimit="10" opacity="0.55"/>
+    <path id="PancaCaliz" d="M339 44 C343 34 357 30 371 31 C384 32 394 37 397 46 C391 49 385 45 380 49 C375 53 369 46 363 50 C357 53 351 46 346 49 C342 51 339 47 339 44 Z" fill="url(#linear-gradient-5)" stroke="#6d9645" stroke-width="0.8" stroke-linejoin="round"/>
+    <path id="PancaTallo" d="M363 33 C364 20 373 11 384 7 C388 6 391 10 388 13 C379 17 374 24 373 34 Z" fill="url(#linear-gradient-6)" stroke="#1c3815" stroke-width="0.7" stroke-linejoin="round"/>
+  </g>
+</svg>

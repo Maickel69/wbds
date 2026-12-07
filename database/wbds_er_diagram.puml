@@ -1,0 +1,246 @@
+@startuml
+title Modelo Entidad-Relación (DER Físico) — Plataforma Anónima Wbds
+top to bottom direction
+skinparam dpi 145
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam nodesep 20
+skinparam ranksep 34
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.2
+skinparam PackageBorderColor #1F2937
+skinparam PackageBackgroundColor #F9FAFB
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #374151
+
+package "Capa 01: Identidad Efímera (Zero-PII)" #F8FAFC {
+  entity "disfraces_catalogo" as disfraces_catalogo {
+    * id_disfraz : SMALLSERIAL <<PK>>
+    --
+    * nombre_alias : VARCHAR(60) <<UK>>
+    * emoji_avatar : VARCHAR(10)
+    * descripcion_corta : VARCHAR(120)
+    * activo : BOOLEAN
+  }
+
+  entity "sesiones_efimeras" as sesiones_efimeras {
+    * id_sesion : UUID <<PK>>
+    --
+    * token_hash : CHAR(64) <<UK>>
+    * id_disfraz : SMALLINT <<FK>>
+      alias_personalizado : VARCHAR(60)
+    * acepto_reglas_en : TIMESTAMPTZ
+    * creada_en : TIMESTAMPTZ
+    * expira_en : TIMESTAMPTZ
+    * estado : VARCHAR(20)
+      quemada_en : TIMESTAMPTZ
+  }
+}
+
+package "Capa 02: Core Social, Hilos y Veracidad" #FEF2F2 {
+  entity "canales" as canales {
+    * id_canal : SMALLSERIAL <<PK>>
+    --
+    * slug : VARCHAR(30) <<UK>>
+    * nombre : VARCHAR(40)
+    * icono_emoji : VARCHAR(10)
+    * orden : SMALLINT
+    * activo : BOOLEAN
+  }
+
+  entity "hilos" as hilos {
+    * id_hilo : BIGSERIAL <<PK>>
+    --
+    * codigo_publico : VARCHAR(12) <<UK>>
+      id_sesion_autor : UUID <<FK>>
+    * id_canal : SMALLINT <<FK>>
+    * alias_snapshot : VARCHAR(60)
+    * nivel_picante : SMALLINT
+    * contenido_censurado : VARCHAR(400)
+    * total_ajies : INTEGER
+    * votos_real : INTEGER
+    * votos_mentira : INTEGER
+    * total_respuestas : INTEGER
+    * puntaje_termometro : NUMERIC(6,2)
+    * estado : VARCHAR(20)
+    * tuvo_autocensura : BOOLEAN
+    * publicado_en : TIMESTAMPTZ
+      expira_en : TIMESTAMPTZ
+  }
+
+  entity "respuestas" as respuestas {
+    * id_respuesta : BIGSERIAL <<PK>>
+    --
+    * id_hilo : BIGINT <<FK>>
+      id_respuesta_padre : BIGINT <<FK>>
+      id_sesion_autor : UUID <<FK>>
+    * alias_snapshot : VARCHAR(60)
+      etiqueta_rol : VARCHAR(30)
+    * contenido_censurado : VARCHAR(280)
+    * estado : VARCHAR(20)
+    * creado_en : TIMESTAMPTZ
+  }
+
+  entity "reacciones_aji" as reacciones_aji {
+    * id_sesion : UUID <<PK, FK>>
+    * id_hilo : BIGINT <<PK, FK>>
+    --
+    * creado_en : TIMESTAMPTZ
+  }
+
+  entity "votos_veracidad" as votos_veracidad {
+    * id_sesion : UUID <<PK, FK>>
+    * id_hilo : BIGINT <<PK, FK>>
+    --
+    * es_real : BOOLEAN
+    * votado_en : TIMESTAMPTZ
+  }
+
+  entity "guardados_baul" as guardados_baul {
+    * id_sesion : UUID <<PK, FK>>
+    * id_hilo : BIGINT <<PK, FK>>
+    --
+    * guardado_en : TIMESTAMPTZ
+  }
+
+  entity "hashtags" as hashtags {
+    * id_hashtag : SERIAL <<PK>>
+    --
+    * etiqueta : VARCHAR(50) <<UK>>
+    * total_menciones : INTEGER
+    * ultima_mencion_en : TIMESTAMPTZ
+  }
+
+  entity "hilos_hashtags" as hilos_hashtags {
+    * id_hilo : BIGINT <<PK, FK>>
+    * id_hashtag : INTEGER <<PK, FK>>
+  }
+}
+
+package "Capa 03: Escudo Anti-Doxxing y Capturas" #FFFBEB {
+  entity "adjuntos_ampay" as adjuntos_ampay {
+    * id_adjunto : UUID <<PK>>
+    --
+    * id_hilo : BIGINT <<FK>>
+    * ruta_almacenamiento : TEXT
+    * exif_eliminado : BOOLEAN
+    * ocr_blur_aplicado : BOOLEAN
+    * regiones_difuminadas_json : JSONB
+    * hash_sha256 : CHAR(64)
+  }
+
+  entity "reglas_antidoxx" as reglas_antidoxx {
+    * id_regla : SERIAL <<PK>>
+    --
+    * nombre : VARCHAR(80) <<UK>>
+    * patron_regex : TEXT
+    * reemplazo_etiqueta : VARCHAR(50)
+    * severidad : VARCHAR(20)
+    * activa : BOOLEAN
+  }
+
+  entity "intercepciones_antidoxx" as intercepciones_antidoxx {
+    * id_intercepcion : BIGSERIAL <<PK>>
+    --
+      id_hilo : BIGINT <<FK>>
+    * id_regla : INTEGER <<FK>>
+    * fragmento_enmascarado : VARCHAR(60)
+    * accion_tomada : VARCHAR(20)
+    * detectado_en : TIMESTAMPTZ
+  }
+}
+
+package "Capa 04: Tribunal Comunitario y Backoffice Admin" #ECFDF5 {
+  entity "reportes_ciudadanos" as reportes_ciudadanos {
+    * id_reporte : BIGSERIAL <<PK>>
+    --
+    * id_hilo : BIGINT <<FK>>
+    * id_sesion_reportante : UUID <<FK>>
+    * motivo : VARCHAR(40)
+      detalle : VARCHAR(250)
+    * reportado_en : TIMESTAMPTZ
+  }
+
+  entity "casos_tribunal" as casos_tribunal {
+    * id_caso : BIGSERIAL <<PK>>
+    --
+    * id_hilo : BIGINT <<UK, FK>>
+    * origen : VARCHAR(25)
+    * total_reportes : SMALLINT
+    * votos_eliminar : INTEGER
+    * votos_censurar_mantener : INTEGER
+    * estado : VARCHAR(25)
+    * abierto_en : TIMESTAMPTZ
+      resuelto_en : TIMESTAMPTZ
+  }
+
+  entity "votos_tribunal" as votos_tribunal {
+    * id_caso : BIGINT <<PK, FK>>
+    * id_sesion_jurado : UUID <<PK, FK>>
+    --
+    * veredicto : VARCHAR(25)
+    * votado_en : TIMESTAMPTZ
+  }
+
+  entity "administradores" as administradores {
+    * id_admin : SERIAL <<PK>>
+    --
+    * usuario : VARCHAR(40) <<UK>>
+    * correo_institucional : VARCHAR(120) <<UK>>
+    * password_hash : TEXT
+    * rol : VARCHAR(20)
+    * activo : BOOLEAN
+  }
+
+  entity "auditoria_admin" as auditoria_admin {
+    * id_auditoria : BIGSERIAL <<PK>>
+    --
+    * id_admin : INTEGER <<FK>>
+      id_caso : BIGINT <<FK>>
+      id_regla : INTEGER <<FK>>
+    * accion : VARCHAR(40)
+      motivo : VARCHAR(200)
+    * ejecutado_en : TIMESTAMPTZ
+  }
+}
+
+' Relaciones principales
+disfraces_catalogo ||--o{ sesiones_efimeras : "asigna"
+sesiones_efimeras |o--o{ hilos : "publica"
+canales ||--o{ hilos : "clasifica"
+
+hilos ||--o{ respuestas : "contiene"
+respuestas |o-left-o{ respuestas : "sub-respuesta"
+sesiones_efimeras |o--o{ respuestas : "escribe"
+
+sesiones_efimeras ||--o{ reacciones_aji
+hilos ||--o{ reacciones_aji : "recibe ají"
+
+sesiones_efimeras ||--o{ votos_veracidad
+hilos ||--o{ votos_veracidad : "evalúa verdad"
+
+sesiones_efimeras ||--o{ guardados_baul
+hilos ||--o{ guardados_baul : "guarda"
+
+hilos ||--o{ hilos_hashtags
+hashtags ||--o{ hilos_hashtags : "etiqueta"
+
+hilos ||--o{ adjuntos_ampay : "captura segura"
+hilos |o--o{ intercepciones_antidoxx : "audita"
+reglas_antidoxx ||--o{ intercepciones_antidoxx : "dispara"
+
+hilos ||--o{ reportes_ciudadanos : "denuncia"
+sesiones_efimeras ||--o{ reportes_ciudadanos
+
+hilos ||--o| casos_tribunal : "cuarentena"
+casos_tribunal ||--o{ votos_tribunal
+sesiones_efimeras ||--o{ votos_tribunal
+
+administradores ||--o{ auditoria_admin : "ejecuta"
+casos_tribunal |o--o{ auditoria_admin : "resuelve"
+reglas_antidoxx |o--o{ auditoria_admin : "configura"
+
+@enduml

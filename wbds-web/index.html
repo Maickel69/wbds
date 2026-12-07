@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wbds — Suelta el chisme · Ají Panca Perú</title>
+  <link rel="icon" type="image/svg+xml" href="assets/aji-panca.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Modal: Reportar chisme -->
+  <div id="report-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="report-title">Reportar chisme</h2>
+          <p class="muted-sm">Wbds es anónimo, no impune. ¿Qué pasa con este post?</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-report-btn" aria-label="Cerrar modal">✕</button>
+      </div>
+      <div class="radio-list">
+        <label class="radio-item"><input type="radio" name="report-reason" value="doxx" checked> Expone datos personales (nombre completo, DNI, teléfono)</label>
+        <label class="radio-item"><input type="radio" name="report-reason" value="harassment"> Acoso, amenaza o difamación grave</label>
+        <label class="radio-item"><input type="radio" name="report-reason" value="spam"> Spam o publicidad encubierta</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancel-report-btn">Cancelar</button>
+        <button type="button" class="btn-solid-light" id="submit-report-btn">Enviar reporte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmación -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- ============ RAIL IZQUIERDO ============ -->
+    <aside class="left-rail" aria-label="Navegación principal">
+      <div class="left-top">
+        <!-- Logo oficial Wbds + Ají Panca peruano (exportado de VectorCraft) -->
+        <a href="#inicio" class="brand-lockup" id="brand-home-link" title="Wbds — Ají Panca del Perú">
+          <img src="assets/wbds-logo-transparent.svg" alt="Wbds con Ají Panca peruano" class="brand-logo-img">
+          <img src="assets/aji-panca.svg" alt="Wbds Ají Panca" class="brand-icon-compact">
+        </a>
+        <p class="brand-tagline">
+          Chismes, floro y ají panca peruano <span class="tag-origin">Capsicum chinense</span>
+        </p>
+
+        <nav class="main-nav">
+          <button type="button" class="nav-btn is-active" data-view="feed">
+            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span class="nav-label">Inicio</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="hot">
+            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4-3 6-3 10a4 4 0 0 0 8 0c0-2-1-4-2-5.5 0 2-1.5 3-2.5 3-1 0-1.5-1.5-.5-7.5z"/><path d="M6.5 13.5a5.5 5.5 0 1 0 11 0"/></svg>
+            <span class="nav-label">Lo más picante</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="saved">
+            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-label">Guardados</span>
+            <span class="nav-badge" id="saved-count">0</span>
+          </button>
+          <button type="button" class="nav-btn nav-btn-brand" data-view="brand">
+            <img src="assets/aji-panca.svg" alt="" class="nav-panca-mini" aria-hidden="true">
+            <span class="nav-label">Identidad Ají Panca</span>
+          </button>
+        </nav>
+
+        <button type="button" class="cta-publish" id="focus-composer-btn">
+          <svg viewBox="0 0 24 24" class="cta-ico" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="cta-label">Soltar chisme</span>
+        </button>
+      </div>
+
+      <!-- Identidad anónima actual -->
+      <button type="button" class="identity-card" id="identity-btn" title="Cambiar disfraz anónimo">
+        <span class="identity-avatar" id="me-avatar" aria-hidden="true">🕶️</span>
+        <span class="identity-meta">
+          <span class="identity-name" id="me-name">Vecino del 3B</span>
+          <span class="identity-hint">Toca para cambiar de disfraz</span>
+        </span>
+      </button>
+    </aside>
+
+    <!-- ============ COLUMNA CENTRAL ============ -->
+    <main class="center-column">
+      <!-- Encabezado móvil -->
+      <div class="mobile-topbar">
+        <img src="assets/wbds-logo-transparent.svg" alt="Wbds" class="mobile-logo">
+        <button type="button" class="pill-mini" id="mobile-identity-btn">🕶️ Vecino del 3B</button>
+      </div>
+
+      <!-- Vista: Muro / Picante / Guardados -->
+      <section id="view-stream">
+        <header class="sticky-header">
+          <div id="view-banner" class="view-banner" hidden>
+            <span id="view-banner-text"></span>
+            <button type="button" class="link-reset" id="reset-filter-btn">Ver todo</button>
+          </div>
+          <nav class="cat-tabs" id="cat-tabs" aria-label="Categorías">
+            <button type="button" class="cat-tab is-active" data-cat="todo">Para ti</button>
+            <button type="button" class="cat-tab" data-cat="huevadas">Huevadas</button>
+            <button type="button" class="cat-tab" data-cat="chamba">Chamba</button>
+            <button type="button" class="cat-tab" data-cat="u">La U</button>
+            <button type="button" class="cat-tab" data-cat="farandula">Farándula</button>
+            <button type="button" class="cat-tab" data-cat="amor">Amores</button>
+          </nav>
+        </header>
+
+        <!-- Composer -->
+        <section class="composer" aria-label="Publicar chisme">
+          <div class="avatar-badge" id="composer-avatar" aria-hidden="true">🕶️</div>
+          <div class="composer-body">
+            <textarea id="post-input" rows="2" maxlength="400" placeholder="¿Qué huevada vas a soltar hoy?"></textarea>
+            <div id="doxx-warning" class="doxx-warning" hidden>
+              ⚠️ Detectamos algo que parece DNI o teléfono. Por seguridad en Wbds evita exponer datos personales.
+            </div>
+            <div class="composer-controls">
+              <div class="spice-picker" id="spice-picker" role="group" aria-label="Nivel de picante de ají panca">
+                <button type="button" class="spice-chip" data-lvl="1">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca"> Tibio
+                </button>
+                <button type="button" class="spice-chip is-selected" data-lvl="2">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca"> Picante
+                </button>
+                <button type="button" class="spice-chip" data-lvl="3">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca">
+                  <img src="assets/aji-panca.svg" alt="" class="chip-panca"> Bomba
+                </button>
+              </div>
+              <select id="post-cat" aria-label="Categoría del chisme" class="cat-select">
+                <option value="huevadas">Huevadas</option>
+                <option value="chamba">Chamba</option>
+                <option value="u">La U</option>
+                <option value="farandula">Farándula</option>
+                <option value="amor">Amores</option>
+              </select>
+            </div>
+            <div class="composer-footer">
+              <p class="privacy-note">Sin nombres completos, DNI ni datos personales.</p>
+              <div class="publish-group">
+                <span id="counter" class="char-counter">0/400</span>
+                <button type="button" id="publish-btn" class="btn-publish" disabled>Publicar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lista de hilos -->
+        <section id="feed" aria-live="polite"></section>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <img src="assets/aji-panca.svg" alt="" class="empty-panca">
+          <h3>Nada por aquí todavía</h3>
+          <p>No hay chismes con este filtro. Cambia de categoría o suelta el primero.</p>
+        </div>
+      </section>
+
+      <!-- Vista: Identidad & Logo Ají Panca Perú -->
+      <section id="view-brand" hidden class="brand-showcase">
+        <header class="brand-showcase-head">
+          <p class="brand-kicker">Identidad Visual · VectorCraft</p>
+          <h1>El Ají Panca del Perú como emblema de Wbds</h1>
+          <p class="brand-lead">
+            En lugar de un ají genérico rojo brillante, la «S» del logotipo ahora representa al
+            <strong>ají panca peruano</strong> (<em>Capsicum chinense</em>): cuerpo carnoso y alargado,
+            hombro ancho bajo cáliz lobulado, surcos longitudinales de secado al sol y tono borgoña-caoba.
+          </p>
+        </header>
+
+        <div class="logo-stage">
+          <img src="assets/wbds-logo-transparent.svg" alt="Logotipo oficial Wbds con Ají Panca peruano" class="logo-stage-img">
+          <div class="logo-stage-caption">
+            <span>Exportado desde VectorCraft 0.24.1</span>
+            <div class="download-links">
+              <a href="assets/wbds-logo.svg" download="wbds-logo.svg" class="btn-outline-sm">Descargar Logo SVG</a>
+              <a href="assets/aji-panca.svg" download="aji-panca-peru.svg" class="btn-outline-sm">Descargar Ají Panca SVG</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="anatomy-grid">
+          <article class="anatomy-card">
+            <h3>Morfología <em>Capsicum chinense</em></h3>
+            <p>Hombro amplio y firme de 2.5–3.8 cm en proporción real abrazado por un cáliz verde olivo de cinco lóbulos, rematado en punta roma y carnosa.</p>
+          </article>
+          <article class="anatomy-card">
+            <h3>Surcos de secado al sol</h3>
+            <p>Pliegues longitudinales y relieves oscuros característicos del ají panca curado tradicionalmente sobre esteras en la costa peruana.</p>
+          </article>
+          <article class="anatomy-card">
+            <h3>Picor aromático (1,000–1,500 SHU)</h3>
+            <p>A diferencia del ají limo o rocoto, el ají panca destaca por su color profundo, notas ahumadas a ciruela seca y calidez sin quemar de más.</p>
+          </article>
+        </div>
+
+        <div class="palette-box">
+          <h2>Paleta cromática del proyecto</h2>
+          <div class="swatch-grid" id="swatch-grid">
+            <button type="button" class="swatch-item" data-hex="#0b0b0d"><span class="swatch-dot" style="background:#0b0b0d;border:1px solid #6b6d76"></span><strong>Negro Mate</strong><code>#0b0b0d</code></button>
+            <button type="button" class="swatch-item" data-hex="#8d8f98"><span class="swatch-dot" style="background:#8d8f98"></span><strong>Plomo W</strong><code>#8d8f98</code></button>
+            <button type="button" class="swatch-item" data-hex="#7d1119"><span class="swatch-dot" style="background:#7d1119"></span><strong>Ají Panca</strong><code>#7d1119</code></button>
+            <button type="button" class="swatch-item" data-hex="#ac252b"><span class="swatch-dot" style="background:#ac252b"></span><strong>Brasa Panca</strong><code>#ac252b</code></button>
+            <button type="button" class="swatch-item" data-hex="#2d5924"><span class="swatch-dot" style="background:#2d5924"></span><strong>Cáliz Olivo</strong><code>#2d5924</code></button>
+            <button type="button" class="swatch-item" data-hex="#ffffff"><span class="swatch-dot" style="background:#ffffff"></span><strong>Blanco d</strong><code>#ffffff</code></button>
+          </div>
+        </div>
+
+        <div class="vc-preview-box">
+          <div class="vc-preview-head">
+            <h2>Mesa de trabajo VectorCraft (1366 × 768 px)</h2>
+            <span class="muted-sm">wbds-proyecto-web.vectorcraft</span>
+          </div>
+          <img src="assets/wbds-web-preview.png" alt="Previsualización de la mesa de trabajo web en VectorCraft" class="vc-preview-img">
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ RAIL DERECHO ============ -->
+    <aside class="right-rail" aria-label="Tendencias e información">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" class="search-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="search-input" placeholder="Buscar chismes o #tema" aria-label="Buscar chismes">
+      </div>
+
+      <section class="side-card">
+        <h3>Lo que se comenta</h3>
+        <button type="button" class="trend-item" data-query="Máncora">
+          <span class="trend-meta">Chamba · Tendencia</span>
+          <strong>#GerentesEnMáncora</strong>
+          <span class="trend-meta">1.2 mil chismes</span>
+        </button>
+        <button type="button" class="trend-item" data-query="pabellón B">
+          <span class="trend-meta">La U · Tendencia</span>
+          <strong>#BroncaPabellónB</strong>
+          <span class="trend-meta">643 chismes</span>
+        </button>
+        <button type="button" class="trend-item" data-query="8 meses">
+          <span class="trend-meta">Amores · Tendencia</span>
+          <strong>#ElExVolvióAEscribir</strong>
+          <span class="trend-meta">388 chismes</span>
+        </button>
+      </section>
+
+      <section class="side-card spotlight-card">
+        <div class="spotlight-head">
+          <h3>El chisme del día</h3>
+          <img src="assets/aji-panca.svg" alt="" class="spotlight-panca">
+        </div>
+        <p class="spotlight-quote">
+          “El profe que siempre llega tarde fue visto en el karaoke de Barranco un martes a las 3 am cantando Marc Anthony.”
+        </p>
+        <p class="spotlight-stats"><strong>2.4 mil</strong> ajíes panca · 81% se lo cree</p>
+      </section>
+
+      <section class="side-card panca-origin-card">
+        <div class="panca-origin-row">
+          <img src="assets/aji-panca.svg" alt="Ají Panca del Perú" class="origin-panca">
+          <div>
+            <h3>Ají Panca del Perú</h3>
+            <p class="muted-sm"><em>Capsicum chinense</em> · Borgoña caoba, piel surcada y aroma ahumado.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-outline-full" id="open-brand-btn">Ver identidad y SVG</button>
+      </section>
+
+      <footer class="side-footer">
+        Wbds es anónimo, no impune. Chisme sí, exponer gente no. · © 2026 Perú
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Barra móvil inferior -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <button type="button" class="mnav-btn is-active" data-view="feed">Inicio</button>
+    <button type="button" class="mnav-btn" data-view="hot">Picante</button>
+    <button type="button" class="mnav-btn" data-view="saved">Guardados</button>
+    <button type="button" class="mnav-btn" data-view="brand">Ají Panca</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
